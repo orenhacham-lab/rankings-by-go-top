@@ -119,6 +119,7 @@ import { runIsolatedArticleBatch } from '@/lib/content/batch/isolated'
 import { runIsolatedInlineImageBatch } from '@/lib/content/image-batch/isolated'
 import { runLinkHeal, startIsolatedLinkHeal } from '@/lib/content/auto-internal-links/heal'
 import { resyncPublishedArticle } from '@/lib/content/auto-internal-links/resync'
+import { startCpuJob } from '@/lib/observability/cpu-measure'
 import { runIsolatedBlogCoverRepair } from '@/lib/blog/auto/cover-repair-isolated'
 import { runIsolatedBlogWeeklyReview } from '@/lib/blog/auto/weekly-review-isolated'
 
@@ -160,6 +161,7 @@ async function handle(request: Request): Promise<Response> {
   }
 
   after(async () => {
+    const cpuJob = startCpuJob('automation-pass')
     // Map ONE project whose site mapping is missing or ageing, so its articles get internal
     // links (lib/content/existing-content/map-upkeep.ts). It runs ALONGSIDE the runner, not
     // after it: a run that writes an article takes 150-270s, which left a pass placed after
@@ -301,6 +303,7 @@ async function handle(request: Request): Promise<Response> {
     // weekly summary, for the projects whose owner asked for it (lib/reports/weekly).
     // Isolated; it never throws or rejects.
     await runIsolatedWeeklySummaries()
+    cpuJob.end()
   })
   return Response.json({ ok: true, accepted: true, startedAt }, { status: 202 })
 }
