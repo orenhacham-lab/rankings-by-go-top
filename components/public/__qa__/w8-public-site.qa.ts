@@ -192,7 +192,7 @@ async function main() {
     const scrollOk = (src: string) => /const scrollThreshold = tone === 'inverse' \? 80 : 8/.test(src) && /const onDark = tone === 'inverse' && !scrolled && !mobileOpen/.test(src)
     check('C5: the inverse nav is white ink over the hero and turns canvas with a blur after 80px of scroll', scrollOk(nav))
     check('MUTATION CONTROL: a nav that stays transparent-white while the menu is open is caught', !scrollOk(nav.replace(' && !mobileOpen', '')))
-    const heroOk = (html: string) => /<h1 class="text-hero text-contrast-ink">/.test(html) && html.indexOf('data-hero-signals') > html.indexOf('<h1')
+    const heroOk = (html: string) => /<h1 class="text-hero text-contrast-ink text-balance">/.test(html) && html.indexOf('data-hero-signals') > html.indexOf('<h1')
     check('C6: the home hero: the text-hero headline in light ink, the signal stack at its end', heroOk(home.he) && heroOk(home.en))
     // Software terms, not agency service phrasing (the owner, 2026-09-29: the SaaS site must not compete with gotop.co.il).
     check('C7: the About hero: text-hero-page, the agreed software headline ("11 שנה של קידום אתרים, במערכת אחת שעובדת בשבילכם.")', /<h1 class="text-hero-page text-balance text-contrast-ink">11 שנה של קידום אתרים,<span class="block text-rail-tagline">במערכת אחת שעובדת בשבילכם\.<\/span>/.test(about.he)

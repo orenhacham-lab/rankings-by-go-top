@@ -140,7 +140,7 @@ export function LandingPage({
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-7">
                 <div className="mb-7"><Eyebrow icon={Sparkles} inverse prominent>{copy.hero.eyebrow}</Eyebrow></div>
-                <h1 className="text-hero text-contrast-ink">
+                <h1 className="text-hero text-contrast-ink text-balance">
                   {copy.hero.title}
                   <span className="block text-rail-tagline">{copy.hero.accent}</span>
                 </h1>

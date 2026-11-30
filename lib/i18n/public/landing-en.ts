@@ -17,7 +17,7 @@ const TRIAL_DAYS = TRIAL_CATALOG.days
  */
 export const landingEn: LandingCopy = {
   hero: {
-    eyebrow: 'Automatic promotion in Google and AI engines, in one system',
+    eyebrow: 'Automatic SEO for Google, Maps and AI answers, in one system',
     title: 'Your next customers are already searching.',
     accent: 'We make sure they find you.',
     subtitle:
@@ -93,7 +93,7 @@ export const landingEn: LandingCopy = {
   },
   worksWith: {
     checkLabel: 'We check where you show up in:',
-    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok'],
+    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok', 'Google AI'],
     publishLabel: 'We publish straight to:',
     publishNames: ['WordPress', 'Shopify', 'Wix'],
     trademarks: 'Third-party names and logos are the trademarks of their owners. They appear here to describe what the system checks and publishes to, and imply no partnership or endorsement.',
