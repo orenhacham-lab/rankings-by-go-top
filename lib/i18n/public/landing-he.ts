@@ -93,7 +93,7 @@ export const landingHe: LandingCopy = {
   },
   worksWith: {
     checkLabel: 'בודקים איפה אתם מופיעים ב:',
-    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok'],
+    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok', 'Google AI'],
     publishLabel: 'מפרסמים ישירות ל:',
     publishNames: ['WordPress', 'Shopify', 'Wix'],
     trademarks: 'השמות והסמלים של צדדים שלישיים הם סימני המסחר של בעליהם. הצגתם כאן מתארת מה המערכת בודקת ואליו היא מפרסמת, ואין בה שיתוף פעולה או חסות.',

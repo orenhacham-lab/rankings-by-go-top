@@ -114,7 +114,7 @@ export const landingDe: LandingCopy = {
   },
   worksWith: {
     checkLabel: 'Wir prüfen Ihre Sichtbarkeit in:',
-    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok'],
+    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok', 'Google AI'],
     publishLabel: 'Wir veröffentlichen direkt auf:',
     publishNames: ['WordPress', 'Shopify', 'Wix'],
     trademarks: 'Namen und Logos Dritter sind Marken ihrer jeweiligen Inhaber. Sie stehen hier, um zu beschreiben, was das System prüft und wohin es veröffentlicht, und bedeuten keine Partnerschaft und keine Empfehlung.',

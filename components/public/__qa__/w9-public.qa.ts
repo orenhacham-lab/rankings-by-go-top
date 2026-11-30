@@ -85,7 +85,7 @@ function main() {
       form,
     ))
     check('MUT: a full-size check field in the second slot fails A3', !ctaOk(landing, form.replace("inverse && compact && 'h-12 border-transparent", "inverse && compact && 'h-16 border-transparent")))
-    check('A4: the badge reads "automatic" in both languages', landingHe.hero.eyebrow === 'קידום אוטומטי בגוגל ובמנועי AI, במערכת אחת' && /Automatic promotion/.test(landingEn.hero.eyebrow))
+    check('A4: the badge reads "automatic" in both languages', landingHe.hero.eyebrow === 'קידום אוטומטי בגוגל ובמנועי AI, במערכת אחת' && /^Automatic SEO for Google, Maps and AI answers/.test(landingEn.hero.eyebrow))
     const gapOk = (l: string) => /relative z-10 pt-12 sm:pt-16 lg:pt-20/.test(l) && !/-mt-(?:12|\[7\.5rem\])/.test(l)
     check('A5: the box after the hero has air above it (no overlap into the hero)', gapOk(landing))
     check('MUT: the glued overlap back fails A5', !gapOk(landing.replace('relative z-10 pt-12 sm:pt-16 lg:pt-20', 'relative z-10 -mt-12 lg:-mt-[7.5rem]')))

@@ -101,7 +101,7 @@ export const landingPtBR: LandingCopy = {
   },
   worksWith: {
     checkLabel: 'Verificamos onde você aparece em:',
-    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok'],
+    checkNames: ['Google', 'Google Maps', 'ChatGPT', 'Gemini', 'Perplexity', 'Copilot', 'Grok', 'Google AI'],
     publishLabel: 'Publicamos direto no:',
     publishNames: ['WordPress', 'Shopify', 'Wix'],
     trademarks: 'Nomes e logotipos de terceiros são marcas registradas de seus proprietários. Aparecem aqui para descrever o que o sistema verifica e onde publica, e não implicam parceria nem patrocínio.',
