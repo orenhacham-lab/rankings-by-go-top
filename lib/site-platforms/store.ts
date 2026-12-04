@@ -79,7 +79,8 @@ export async function markSiteConnection(admin: Admin, projectId: string, patch:
  *
  * A merchant who installed from the Shopify App Store is governed by Shopify
  * (lib/billing/governance.ts): their store IS their site, and that flow must not
- * change. So the "change platform" action is not offered to them, and the
+ * change. The lock follows the project's store, not the account: only a project that
+ * has a Shopify store is locked. So the "change platform" action is not offered to them, and the
  * site-platform routes refuse to connect or disconnect for them.
  *
  * When governance cannot be read, it fails closed exactly where it matters: a
@@ -87,7 +88,9 @@ export async function markSiteConnection(admin: Admin, projectId: string, patch:
  */
 export function isPlatformSwitchLocked(governance: GovernanceLookup, shopifyPresent: boolean): boolean {
   if (governance.status === 'loaded') {
-    return governance.governance.billingAuthority === 'shopify' || governance.governance.signupOrigin === 'shopify_app_store'
+    // Governed by Shopify, AND this project has the store: a project of the same account
+    // that has no Shopify store (a Wix site, say) is not that store's site, and may connect.
+    return shopifyPresent && (governance.governance.billingAuthority === 'shopify' || governance.governance.signupOrigin === 'shopify_app_store')
   }
   if (governance.status === 'missing') return false
   return shopifyPresent

@@ -418,6 +418,11 @@ async function main() {
       isPlatformSwitchLocked(shopifyGov, true) && !isPlatformSwitchLocked(webGov, true) && !isPlatformSwitchLocked({ status: 'missing' }, true))
     check('G2: an unreadable record fails closed only for a project with a store',
       isPlatformSwitchLocked({ status: 'unavailable', reason: 'x' }, true) && !isPlatformSwitchLocked({ status: 'unavailable', reason: 'x' }, false))
+    const unknownShopify = { status: 'loaded' as const, governance: { userId: OWNER, signupOrigin: 'unknown' as never, billingAuthority: 'shopify' as const, authorityReason: null } }
+    check('G1b: a Shopify-billed account, but a project with no store of its own → open (Wix can connect)',
+      !isPlatformSwitchLocked(shopifyGov, false) && !isPlatformSwitchLocked(unknownShopify, false) && isPlatformSwitchLocked(unknownShopify, true))
+    check('G1b-MUT: the lock without the project\'s store test would lock the storeless project',
+      /return shopifyPresent && \(/.test(strip(read('lib/site-platforms/store.ts'))) && !/return shopifyPresent && \(/.test(strip(read('lib/site-platforms/store.ts')).replace('return shopifyPresent && (', 'return (')))
     const admin = makeAdmin({
       billing_governance: [{ user_id: OWNER, signup_origin: 'shopify_app_store', billing_authority: 'shopify', authority_reason: 'shopify_app_store_install' }],
       shopify_connections: [{ id: 'sh1', project_id: PROJECT, archived_at: null, connection_status: 'connected' }],
