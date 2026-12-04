@@ -14,6 +14,7 @@ import {
   restrictionForRequest, sanctionsNotice,
 } from '@/lib/sanctions/guard'
 import { isAnonymousCrawler, logRequestSample } from '@/lib/observability/request-sample'
+import { noteRequestForCpu } from '@/lib/observability/cpu-measure'
 import { CRAWLER_CACHE_HEADER, CRAWLER_CDN_CACHE, CRAWLER_PARAM, isCacheableCrawlerRequest } from '@/lib/crawler-cache'
 
 export async function proxy(request: NextRequest) {
@@ -23,6 +24,8 @@ export async function proxy(request: NextRequest) {
   // First, so a refusal below is counted too; it never throws and never changes
   // the response. Remove it once the CPU driver is known.
   logRequestSample(request)
+  // TEMPORARY, with the sampler: one counter per request and a ten-minute CPU line (lib/observability/cpu-measure.ts).
+  noteRequestForCpu(pathname)
 
   // An anonymous scraper posing as Chrome was ~60% of all requests (27 Nov
   // 2026) and every page view is a billed function call. Refuse it at once;
