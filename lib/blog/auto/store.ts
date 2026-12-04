@@ -345,6 +345,13 @@ export async function localesPublishedSince(admin: Admin, sinceIso: string): Pro
     .filter((l): l is BlogAutoLocale => !!l && (BLOG_AUTO_LOCALES as readonly string[]).includes(l))
 }
 
+/** How many articles each language has published since `sinceIso`. */
+export async function publishedCountsSince(admin: Admin, sinceIso: string): Promise<Record<string, number>> {
+  const out: Record<string, number> = {}
+  for (const locale of await localesPublishedSince(admin, sinceIso)) out[locale] = (out[locale] ?? 0) + 1
+  return out
+}
+
 /**
  * WHEN EACH LANGUAGE LAST GOT AN ARTICLE, so the morning can serve the hungriest
  * one first. Walking lib/blog/auto/rotation.ts in order alone is what left

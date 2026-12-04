@@ -258,6 +258,11 @@ const WARNS_AGAINST_PROMISES = /\b(?:beware|avoid|be\s+wary|wary\s+of|red\s+flag
  */
 function promiseIndex(sentence: string): number {
   if (WARNS_AGAINST_PROMISES.test(sentence)) return -1
+  // A QUESTION PROMISES NOTHING. "Does a score of 100 guarantee a page-one
+  // ranking?" is an FAQ heading whose answer is no (measured 4 Dec 2026: the English
+  // pass of that hour was refused on it). The answer is a sentence of its own and is
+  // read on its own, so "yes, it guarantees" would still be refused.
+  if (/[?？]\s*$/.test(sentence.trim())) return -1
   GUARANTEE_G.lastIndex = 0
   for (let m = GUARANTEE_G.exec(sentence); m; m = GUARANTEE_G.exec(sentence)) {
     if (!deniedAt(sentence, m.index, m[0].length)) return m.index
