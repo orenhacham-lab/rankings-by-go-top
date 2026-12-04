@@ -21,6 +21,7 @@
  */
 import type { ServiceRoleClient } from '@/lib/supabase/admin'
 import { normalizeEmail, suppress } from '@/lib/email-suppression'
+import { blockCompanyOf } from './prospects'
 import {
   classifyDelivery,
   parkBouncedProspect,
@@ -322,6 +323,7 @@ export async function handleInboundReply(
       channel: 'outbound_prospect',
       note: 'asked to stop in a reply',
     })
+    if (result.status === 'ok') await blockCompanyOf(admin, email)
     return result.status === 'ok' ? { action: 'suppressed' } : { action: 'failed' }
   } catch {
     return { action: 'failed' }
