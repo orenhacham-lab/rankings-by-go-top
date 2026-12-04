@@ -25,6 +25,39 @@ export const PROSPECTS_TABLE = 'outreach_prospects'
 /** Mirrors the CHECK in the migration. */
 export type ProspectStatus = 'new' | 'sent_first' | 'sent_second' | 'replied' | 'opted_out' | 'disqualified'
 
+/**
+ * Legal ruling 4 Dec 2026: a request to stop is honoured for the WHOLE company, not for
+ * the one mailbox that wrote. Every other prospect row with the same site is closed and
+ * its address suppressed, so the next sender cannot reach the same business through
+ * another inbox. Best effort by design: the address that asked is already suppressed
+ * before this runs, so a failure here never turns a completed removal into an error.
+ */
+export async function blockCompanyOf(admin: ServiceRoleClient, email: string): Promise<number> {
+  try {
+    const { data: own } = await admin.from(PROSPECTS_TABLE)
+      .select('site_host').eq('email', email.trim().toLowerCase()).limit(1).maybeSingle()
+    const host = (own as { site_host: string | null } | null)?.site_host
+    if (!host) return 0
+    const { data: rows } = await admin.from(PROSPECTS_TABLE)
+      .select('id, email, status').eq('site_host', host).limit(200)
+    let blocked = 0
+    for (const row of (rows as { id: string; email: string | null; status: string }[] | null) ?? []) {
+      if (row.status === 'opted_out' || row.status === 'disqualified') continue
+      if (row.email) {
+        await suppress(admin, {
+          email: row.email, source: 'reply_optout', channel: 'outbound_prospect',
+          note: 'same company asked to stop',
+        })
+      }
+      await admin.from(PROSPECTS_TABLE).update({ status: 'opted_out' as ProspectStatus }).eq('id', row.id)
+      blocked += 1
+    }
+    return blocked
+  } catch {
+    return 0
+  }
+}
+
 export type ProspectUnsubscribeOutcome = 'done' | 'invalid' | 'unavailable'
 
 /** The shape the column's CHECK allows, so a malformed link never reaches the database. */
@@ -76,5 +109,6 @@ export async function suppressByProspectToken(
   } catch {
     // The address is already on the list, which is what stops the next send.
   }
+  await blockCompanyOf(admin, row.email)
   return 'done'
 }

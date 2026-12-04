@@ -265,6 +265,32 @@ async function main() {
   )
   check('R13-MUT: a handler that preferred the prospect token would let a bad signature through', mutProspectFirst)
 
+  // ── A request to stop covers the whole company (legal ruling 4 Dec 2026) ───
+  const colleague = (over: Record<string, unknown> = {}) => ({
+    id: 'p-2', email: 'sales@store.example', unsub_token: 'c'.repeat(64), status: 'new', site_host: 'store.example', ...over,
+  })
+  const companyRows = () => [
+    prospectRow({ site_host: 'store.example' }), colleague(),
+    colleague({ id: 'p-3', email: 'other@elsewhere.example', site_host: 'elsewhere.example' }),
+  ]
+  const listCo = withProspects(companyRows())
+  await suppressByProspectToken(asAdmin(listCo), PTOKEN)
+  const coRows = listCo.tables[PROSPECTS_TABLE] as Record<string, unknown>[]
+  check('CO1: another mailbox of the same company is closed too',
+    coRows[1]?.status === 'opted_out'
+    && (listCo.tables[SUPPRESSION_TABLE] as Record<string, unknown>[]).some((r) => r.email === 'sales@store.example'))
+  check('CO2: a different company is untouched', coRows[2]?.status === 'new')
+  const mutCompany = await withMutant<{ suppressByProspectToken: typeof suppressByProspectToken }, boolean>(
+    'lib/outreach/prospects.ts',
+    [[/  await blockCompanyOf\(admin, row\.email\)\n/, '']],
+    async (m) => {
+      const l = withProspects(companyRows())
+      await m.suppressByProspectToken(asAdmin(l), PTOKEN)
+      return (l.tables[PROSPECTS_TABLE] as Record<string, unknown>[])[1]?.status === 'opted_out'
+    },
+  )
+  check('CO1-MUT: without the company block the colleague stays sendable, and the guard catches it', mutCompany === false)
+
   console.log(`\n${pass} passed, ${fail} failed`)
   if (fail > 0) process.exit(1)
 }
