@@ -619,19 +619,23 @@ async function main() {
   /* ------------------------------------------------------------- the freeze */
 
   {
-    // The freeze is the project-wide stop of 9 Nov 2026 on ClickBank's contract. It is a
-    // constant and not a key, because the key is read at build time and the stop had to
-    // hold without a dashboard edit. These guards describe the state the channel is in
-    // NOW: when the freeze is lifted in its own commit they become the record of what was
-    // true until then, and F1/F2 are the two to delete.
-    let ran = false
+    // The freeze was the project-wide stop of 9 Nov 2026 on ClickBank's contract, a
+    // constant and not a key so it held without a dashboard edit. It was lifted on 4 Dec
+    // 2026 in its own commit; the gate stays so that the next stop is one constant again.
+    const ran: { yes: boolean } = { yes: false }
     const frozen = await runIsolatedProspectSend(
-      async () => { ran = true; return { status: 'idle', reason: 'no_candidate' } },
+      async () => { ran.yes = true; return { status: 'idle', reason: 'no_candidate' } },
       { env: { [SENDING_FLAG]: 'true', VERCEL_ENV: 'production' } },
     )
-    check('F1: while the freeze holds, a pass sends nothing even with both switches on',
-      CHANNEL_FROZEN === true && frozen.status === 'frozen' && ran === false)
-    check('F2: and the freeze is checked BEFORE the switches, so a flag set by mistake cannot send',
+    check('F1: the freeze is lifted (4 Dec 2026): with both switches on, a pass runs',
+      CHANNEL_FROZEN === false && frozen.status === 'ran' && ran.yes === true)
+    const stillOff = await runIsolatedProspectSend(
+      async () => { ran.yes = false; return { status: 'idle', reason: 'no_candidate' } },
+      { env: {} },
+    )
+    check('F2: lifting the freeze did not lift the switches: without the flag nothing runs',
+      stillOff.status === 'off')
+    check('F3: the gate is still in the code, checked BEFORE the switches, for the next stop',
       /if \(CHANNEL_FROZEN\)[\s\S]{0,200}?return \{ status: 'frozen' \}[\s\S]*?if \(env\[SENDING_FLAG\]/
         .test(stripComments(read('lib/outreach/sender-isolated.ts'))))
   }
@@ -864,22 +868,22 @@ async function main() {
     !gatedOffByDefault(senderSrc.replace(
       /if \(env\[SENDING_FLAG\] !== 'true'\) return \{ status: 'off' \}/, '')))
 
-  // The control for the freeze: with the gate taken out, the very same pass sends.
+  // The control for the freeze: with the constant set back to true, the same pass stops.
   const mutFreeze = await withMutant<
     { runIsolatedProspectSend: typeof runIsolatedProspectSend }, boolean
   >(
     'lib/outreach/sender-isolated.ts',
-    [[/  if \(CHANNEL_FROZEN\) return \{ status: 'frozen' \}\n/, '']],
+    [[/export const CHANNEL_FROZEN = false/, 'export const CHANNEL_FROZEN = true']],
     async (m) => {
       const reached: { yes: boolean } = { yes: false }
       const result = await m.runIsolatedProspectSend(
         async () => { reached.yes = true; return { status: 'idle', reason: 'no_candidate' } },
         { env: { [SENDING_FLAG]: 'true', VERCEL_ENV: 'production' } },
       )
-      return reached.yes && result.status === 'ran'
+      return !reached.yes && result.status === 'frozen'
     },
   )
-  check('F1-MUT: removing the freeze gate lets the pass run again, and is caught', mutFreeze)
+  check('F1-MUT: setting the freeze back to true stops the pass, and is caught', mutFreeze)
 
   console.log(`\n${pass} passed, ${fail} failed`)
   if (fail > 0) process.exit(1)

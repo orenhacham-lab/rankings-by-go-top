@@ -62,10 +62,14 @@ export const SENDING_FLAG = 'OUTREACH_SENDING_ENABLED'
  * accident. Reading delivery reports, suppressing bounced addresses and honouring
  * opt-outs all continue, because they protect the recipients; only the send stops.
  *
- * TO LIFT IT: the legal thread clears a resumption, Oren says so, and then this becomes
- * false in its own commit — not as a side effect of other work.
+ * LIFTED 4 Dec 2026, in its own commit: ClickBank answered in writing on 2 Dec that the
+ * account can no longer promote or process, the legal thread cleared the United States
+ * only (Israel stays blocked, other countries only by their section of
+ * legal/cold-email-rules.md), and Oren asked to resume. The gate stays in the code, set to
+ * false, so that the next stop is one constant again. Sending still needs
+ * OUTREACH_SENDING_ENABLED='true' at build time and the production environment.
  */
-export const CHANNEL_FROZEN = true
+export const CHANNEL_FROZEN = false
 
 export type IsolatedSendOutcome =
   | { status: 'frozen' | 'off' | 'not_production' | 'no_transport' | 'error' }
