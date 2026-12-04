@@ -694,6 +694,8 @@ export async function captureConsole<T>(work: () => Promise<T>): Promise<{ value
     realConsole = { log: console.log, warn: console.warn, error: console.error, info: console.info }
     const sink = (...args: unknown[]) => {
       const line = args.map((a) => (typeof a === 'string' ? a : safeJson(a))).join(' ')
+      // The temporary CPU measurement line (lib/observability/cpu-measure.ts) is not part of what these suites assert.
+      if (line.startsWith('[cpu-measure]')) return
       for (const c of captures) c.push(line)
     }
     console.log = sink
