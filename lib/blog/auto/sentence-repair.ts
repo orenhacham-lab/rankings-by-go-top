@@ -58,6 +58,7 @@ export type RepairOutcome =
 const BLOCK_TAGS = ['p', 'li', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'figcaption', 'dd', 'dt']
 /** Blocks that can disappear without leaving a hole in the page. */
 const CUTTABLE = new Set(['p', 'li', 'blockquote', 'figcaption'])
+const TABLE = /<table\b[^>]*>(?:(?!<table\b)[\s\S])*?<\/table>/gi
 const BLOCK = new RegExp(`<(${BLOCK_TAGS.join('|')})\\b[^>]*>([\\s\\S]*?)</\\1>`, 'gi')
 
 const escapeHtml = (s: string): string =>
@@ -99,7 +100,20 @@ function locate(html: string, sentence: string, code: string): Located | null {
     }
   }
   if (best) return best
-  return inside.find((b) => checkTruthLimits({ title: '', metaDescription: '', html: `${b.open}${b.inner}</${b.tag}>` }).failures.includes(code)) ?? null
+  const oneBlock = inside.find((b) => checkTruthLimits({ title: '', metaDescription: '', html: `${b.open}${b.inner}</${b.tag}>` }).failures.includes(code)) ?? null
+  if (oneBlock) return oneBlock
+  // A table has no sentence punctuation, so the gate reads all of it (and the
+  // heading above it) as ONE sentence: Shopify in the header row and a schema word
+  // in another row are "the same sentence" (measured 4 Dec 2026, a German CMS
+  // comparison). No single block holds that, so the table is the block.
+  TABLE.lastIndex = 0
+  for (let m = TABLE.exec(html); m; m = TABLE.exec(html)) {
+    const plain = plainText(m[0])
+    if (!plain || !(needle.includes(plain) || plain.includes(needle))) continue
+    if (!checkTruthLimits({ title: '', metaDescription: '', html: m[0] }).failures.includes(code)) continue
+    return { start: m.index, end: m.index + m[0].length, tag: 'table', open: '', inner: m[0], plain, target: plain }
+  }
+  return null
 }
 
 const hasAnchor = (inner: string): boolean => /<a\b/i.test(inner)
@@ -125,6 +139,10 @@ async function repairOne(
 ): Promise<{ html: string; action: RepairAction } | { reason: string }> {
   const b = locate(html, sentence, code)
   if (!b) return { reason: `${code}:not_in_body` }
+
+  // A table that carries the refused sentence goes whole: a rewrite of its flattened
+  // text would destroy the table, and nothing is left of a half table worth keeping.
+  if (b.tag === 'table') return { html: splice(html, b, null), action: { code, how: 'delete', sentence: b.target } }
 
   // A model rewrite of a block that holds a link would lose the link.
   if (mode.rewrite && !hasAnchor(b.inner)) {

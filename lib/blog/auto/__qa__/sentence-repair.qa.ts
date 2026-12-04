@@ -91,6 +91,26 @@ async function main() {
     check('A15: a table cell is rewritten in place when the model answers', rew.out.ok && rew.out.html.includes('<td>Compare traffic before and after</td>') && rew.after?.ok === true, rew.out)
   }
 
+  {
+    // 4 Dec 2026, German: Shopify in the header row and a schema word in another row read as one sentence.
+    const table = '<h3>CMS comparison</h3><table><tr><th>Criterion</th><th>WordPress</th><th>Shopify</th></tr><tr><td>JSON-LD schema markup</td><td>Plugin</td><td>Built in</td></tr></table><p>Keep this paragraph.</p>'
+    const t = checkTruthLimits({ title: 'T', metaDescription: 'm', html: table })
+    const out = await fix(table)
+    check('A16: the gate refuses the table as one sentence', t.failures.includes('shopify_schema_claim'), t.failures)
+    check('A17: the table is removed whole, the heading and the paragraph stay, and the result passes', out.out.ok && !out.out.html.includes('<table') && out.out.html.includes('Keep this paragraph.') && out.after?.ok === true, out.out)
+    let calls = 0
+    const rew = await fix(table, 0, async () => { calls++; return 'flattened text' })
+    check('A18: a table is never "rewritten" into flat text', calls === 0 && rew.out.ok && !rew.out.html.includes('flattened'), { calls, out: rew.out })
+  }
+  {
+    const q = checkTruthLimits({ title: 'T', metaDescription: 'm', html: '<h3>Does reaching a 100 optimization score guarantee a page-one ranking?</h3><p>No. A score is a guide.</p>' })
+    check('A19: a question about a guarantee promises nothing (4 Dec 2026, English FAQ heading)', q.ok, q.failures)
+    const promise = checkTruthLimits({ title: 'T', metaDescription: 'm', html: '<p>A score of 100 guarantees a page-one ranking.</p>' })
+    check('A20: the same words as a statement are still refused', promise.failures.includes('ranking_guarantee'), promise.failures)
+    const answer = checkTruthLimits({ title: 'T', metaDescription: 'm', html: '<h3>Does a score guarantee a ranking?</h3><p>Yes, it guarantees a page-one ranking.</p>' })
+    check('A21: and a "yes" answer under the question is still refused', answer.failures.includes('ranking_guarantee'), answer.failures)
+  }
+
   // ---------------- B) what is not repaired ----------------
   {
     const t = checkTruthLimits({ title: 'We grew 40% in a month', metaDescription: 'ok', html: '<p>Clean text.</p>' })
