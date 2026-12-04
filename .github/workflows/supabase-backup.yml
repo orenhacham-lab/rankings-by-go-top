@@ -1,0 +1,88 @@
+name: Supabase backup and size watch
+
+# Free replacement for the Pro plan's daily backups, and an early warning before
+# the Free plan's 500 MB database limit (past it Supabase makes the database
+# read-only and nothing can be published).
+#
+# WHAT IT DOES, once a day and on demand (Actions tab, "Run workflow"):
+#   1. dumps the `public` schema (structure and data) and the sign-in tables
+#      `auth.users` and `auth.identities`, with the data of the large, re-fetchable
+#      Search Console history table left out;
+#   2. ENCRYPTS the dump with AES-256 BEFORE it leaves the runner, and only then
+#      stores it as a workflow artifact for 30 days;
+#   3. fails the run when the database is over 400 MB, so GitHub's own failed-run
+#      email is the alert.
+#
+# THIS REPOSITORY IS PUBLIC, so everything an Actions run shows or stores is
+# readable by anyone: no row is ever printed, and the artifact is only ever the
+# encrypted file. Without the passphrase it is noise.
+#
+# TWO SECRETS, under Settings > Secrets and variables > Actions (never in chat):
+#   SUPABASE_DB_URL     the project's SESSION POOLER connection string (Supabase >
+#                       Connect > Session pooler, host *.pooler.supabase.com, port
+#                       5432). Not the direct host: it is IPv6 only and GitHub
+#                       runners have no IPv6.
+#   BACKUP_PASSPHRASE   a long random passphrase; keep a copy in a password
+#                       manager, because without it no backup can be opened.
+#
+# NOT COVERED: files in Supabase Storage (article images), and Supabase's own
+# auth settings. Restore = decrypt, then `psql` the two files into an empty project.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+concurrency: supabase-backup
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PGURL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets exist
+        run: |
+          if [ -z "$PGURL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::SUPABASE_DB_URL and BACKUP_PASSPHRASE must be set as repository secrets"
+            exit 1
+          fi
+
+      - name: Dump the database
+        run: |
+          mkdir -p dump
+          docker run --rm -e PGURL postgres:17 sh -c 'pg_dump "$PGURL" --no-owner --no-privileges --schema=public --exclude-table-data=public.gsc_query_page_metrics' > dump/public.sql
+          docker run --rm -e PGURL postgres:17 sh -c 'pg_dump "$PGURL" --no-owner --no-privileges --data-only --table=auth.users --table=auth.identities' > dump/auth.sql
+          test -s dump/public.sql
+          test -s dump/auth.sql
+          tar -czf backup.tar.gz -C dump public.sql auth.sql
+          rm -rf dump
+
+      - name: Encrypt the dump
+        run: |
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --output backup.tar.gz.gpg backup.tar.gz
+          rm -f backup.tar.gz
+          ls -l backup.tar.gz.gpg
+
+      - name: Store the encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-encrypted
+          path: backup.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Size watch
+        run: |
+          bytes=$(docker run --rm -e PGURL postgres:17 sh -c 'psql "$PGURL" -Atc "select pg_database_size(current_database())"')
+          mb=$((bytes / 1024 / 1024))
+          echo "Database size: ${mb} MB of the Free plan's 500 MB"
+          if [ "$mb" -gt 400 ]; then
+            echo "::error::The database is ${mb} MB, past the 400 MB warning line (Free plan limit: 500 MB)"
+            exit 1
+          fi
