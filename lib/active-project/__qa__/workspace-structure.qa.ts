@@ -43,6 +43,10 @@ const ROOT = join(__dirname, '..', '..', '..')
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
 const code = (p: string) => strip(read(p))
+const isScratchFile = (name: string) => /\.mut[\w.-]*\.tsx?$/.test(name)
+const codeIfPresent = (p: string): string | null => {
+  try { return code(p) } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null; throw e }
+}
 
 const ORIGIN = 'https://app.test'
 const FIXED_PATHS = ['/dashboard', '/settings', ...new Set(Object.values(PROJECT_PAGE_SECTION_PATHS))]
@@ -231,13 +235,24 @@ async function main() {
     const sourceFiles = (dir: string): string[] => readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((d) => {
       const rel = `${dir}/${d.name}`
       if (d.isDirectory()) return d.name === '__qa__' || d.name === 'node_modules' ? [] : sourceFiles(rel)
-      return /\.tsx?$/.test(d.name) ? [rel] : []
+      return /\.tsx?$/.test(d.name) && !isScratchFile(d.name) ? [rel] : []
     })
     const naming = (list: { path: string; src: string }[]) => list.filter((f) => f.src.includes('/content/search-console')).map((f) => f.path)
-    const all = ['app', 'components', 'lib'].flatMap(sourceFiles).map((path) => ({ path, src: code(path) }))
+    // Other suites write short-lived `*.mut*.ts` mutants into lib/ while they run, and
+    // verify runs suites in parallel. A file listed here can be gone by the time it is
+    // read, so scratch names are skipped and a vanished file is skipped, not fatal.
+    const all = ['app', 'components', 'lib'].flatMap(sourceFiles).flatMap((path) => {
+      const src = codeIfPresent(path)
+      return src === null ? [] : [{ path, src }]
+    })
     const named = naming(all)
     check('B4: only the redirect\'s own module names /content/search-console',
       named.length === 1 && named[0] === 'lib/active-project/project-page-redirect.ts', named.join(', '))
+    check('B4-RACE: a scratch mutant is skipped and a file that vanished is not fatal',
+      isScratchFile('runner.mut-123-4.ts') && isScratchFile('runner.mut5.ts') && !isScratchFile('runner.ts')
+      && !isScratchFile('mutation-guard.ts') && codeIfPresent('lib/does-not-exist.mut9.ts') === null)
+    check('B4-RACE-MUT: a plain read of a vanished file does throw (the old behaviour)',
+      (() => { try { code('lib/does-not-exist.mut9.ts'); return false } catch { return true } })())
     check('B4-MUT: an OAuth return still pointing there is found',
       naming([...all, { path: 'app/api/gsc/callback/route.ts', src: "new URL(returnHub ? '/content/search-console' : '/settings', origin)" }]).length === 2)
   }
