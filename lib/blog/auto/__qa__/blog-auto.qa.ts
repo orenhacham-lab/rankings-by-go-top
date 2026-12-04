@@ -67,6 +67,9 @@ import { CONTENT_LANGUAGES, normalizeContentLanguage } from '@/lib/content/langu
 import type { createAdminClient } from '@/lib/supabase/admin'
 import type { KeywordIdeaResult } from '@/lib/google-ads/keyword-ideas'
 import type { ValidatedArticle } from '@/lib/content/gemini-article'
+import { setDailyTargetForTests } from '@/lib/blog/auto/pace'
+// These suites describe the one-article-a-language day; the faster paces are in pace.qa.ts.
+setDailyTargetForTests(1)
 
 type Admin = ReturnType<typeof createAdminClient>
 let passed = 0
@@ -646,14 +649,14 @@ async function main() {
     /startIsolatedBlogWindow\(/.test(automationRouteSrc)
     && /runBlogDailyWindow\(createAdminClient\(\), \{ env: process\.env, deadlineAt \}\)/.test(automationRouteSrc)
     && /await blogWindow/.test(automationRouteSrc))
-  check('G5d: the morning run writes one language per invocation',
-    /runBlogAutoPublish\(admin, \{ locale, deadlineAt: options\.deadlineAt \}\)/.test(windowSrc) && !/runBlogAutoPublishAllLocales/.test(windowSrc))
+  check('G5d: the morning run writes one language at a time (a second only with time to spare, pace.qa.ts B1/B2)',
+    /runBlogAutoPublish\(admin, \{ locale, deadlineAt: options\.deadlineAt \}, options\.deps\)/.test(windowSrc) && !/runBlogAutoPublishAllLocales/.test(windowSrc))
   check('G5e: it is off unless the switch is on, Production only, and inside its window',
     /isBlogAutoPublishEnabled\(\)/.test(windowSrc)
     && /VERCEL_ENV !== 'production'/.test(windowSrc)
     && /isInWindow\(now\)/.test(windowSrc))
   check('G5f: a language that published today, or is being written now, is left alone',
-    /localesPublishedSince/.test(windowSrc) && /isLocaleGenerating/.test(windowSrc))
+    /publishedCountsSince/.test(windowSrc) && /isLocaleGenerating/.test(windowSrc))
   check('G5g: the per-language route is kept for a call by hand',
     existsSync(join(process.cwd(), 'app/api/blog/auto/cron/[locale]/route.ts'))
     && /await ctx\.params/.test(localeRouteSrc) && /handleBlogAutoCron\(request, locale\)/.test(localeRouteSrc))

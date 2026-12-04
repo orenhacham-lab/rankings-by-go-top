@@ -25,6 +25,7 @@ import type { createAdminClient } from '@/lib/supabase/admin'
 import { generateValidatedArticle } from '@/lib/content/gemini-article'
 import { placeholderContext, runQualityGate } from '@/lib/content/automation/quality-gate'
 import { BLOG_AUTO_LOCALES, localesForDay, type BlogAutoLocale } from '@/lib/blog/auto/rotation'
+import { DAILY_TARGET_PER_LANGUAGE, QUEUE_BATCH_DAYS, QUEUE_FLOOR_DAYS } from '@/lib/blog/auto/pace'
 import { buildBlogBrief, RETRY_RULES } from '@/lib/blog/auto/brief'
 import {
   MAX_REPAIR_ROUNDS, REWRITE_MIN_REMAINING_MS, repairRefusedSentences, type RewriteBlock,
@@ -67,9 +68,9 @@ export const REAL_BLOG_AUTO_DEPS: BlogAutoDeps = {
  * worth: every language publishes every day, so a queue of four used to be a
  * rotation's fortnight and is now three days.
  */
-export const TOPUP_FLOOR = 7
+export const TOPUP_FLOOR = Math.max(7, QUEUE_FLOOR_DAYS * DAILY_TARGET_PER_LANGUAGE)
 /** How many rows one research run may add.  */
-export const TOPUP_BATCH = 8
+export const TOPUP_BATCH = Math.max(8, QUEUE_BATCH_DAYS * DAILY_TARGET_PER_LANGUAGE)
 
 export interface BlogAutoSummary {
   locale: BlogAutoLocale

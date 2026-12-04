@@ -113,6 +113,7 @@ import { runIsolatedShopifySeoBackfill } from '@/lib/shopify/seo-backfill-isolat
 import { runIsolatedSeoBackfillSample } from '@/lib/content/seo-backfill-isolated'
 import { runMapUpkeep, liveEnsure } from '@/lib/content/existing-content/map-upkeep'
 import { runBlogDailyWindow, startIsolatedBlogWindow } from '@/lib/blog/auto/daily-window'
+import { claimBlogOnlyPass, startBlogOnlyWindow } from '@/lib/blog/auto/blog-pass'
 import { runIsolatedGbpDue } from '@/lib/gbp/due-isolated'
 import { runIsolatedMetaDue } from '@/lib/meta-posts/due-isolated'
 import { runIsolatedArticleBatch } from '@/lib/content/batch/isolated'
@@ -154,8 +155,12 @@ async function handle(request: Request): Promise<Response> {
   if (!isUngatedScheduler(request)) {
     const claim = await claimAutomationPass(createAdminClient(), {})
     if (!claim.granted) {
-      console.log('[automation-cron] pass skipped', { reason: claim.reason, sinceLastMs: claim.sinceLastMs })
-      return Response.json({ ok: true, skipped: claim.reason, startedAt }, { status: 202 })
+      // The blog has a gate of its own (lib/blog/auto/blog-pass.ts): a call this gate
+      // refuses may still write an article, WITHOUT the pool walk.
+      const blogPass = await claimBlogOnlyPass(createAdminClient())
+      if (blogPass) startBlogOnlyWindow({ startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
+      console.log('[automation-cron] pass skipped', { reason: claim.reason, sinceLastMs: claim.sinceLastMs, blogPass })
+      return Response.json({ ok: true, skipped: claim.reason, blogPass, startedAt }, { status: 202 })
     }
   }
 

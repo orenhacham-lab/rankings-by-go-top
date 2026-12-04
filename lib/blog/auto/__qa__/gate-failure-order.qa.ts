@@ -32,6 +32,9 @@ import { localesForDay } from '@/lib/blog/auto/rotation'
 import { PLAN_TABLE, gateFailuresTodayByLocale } from '@/lib/blog/auto/store'
 import { FakeAdmin } from '@/lib/__qa__/_fake-admin'
 import type { createAdminClient } from '@/lib/supabase/admin'
+import { setDailyTargetForTests } from '@/lib/blog/auto/pace'
+// These suites describe the one-article-a-language day; the faster paces are in pace.qa.ts.
+setDailyTargetForTests(1)
 
 type Admin = ReturnType<typeof createAdminClient>
 let pass = 0, fail = 0
@@ -152,7 +155,7 @@ async function main() {
     const window = readFileSync('lib/blog/auto/daily-window.ts', 'utf8')
     const store = readFileSync('lib/blog/auto/store.ts', 'utf8')
     check('D1: the order is built from the refusal count, not hunger alone',
-      /starvationOrder\(localesForDay\(\), lastPublished, failuresToday\)/.test(window), null)
+      /starvationOrder\(localesForDay\(\), lastPublished, failuresToday, publishedToday\)/.test(window), null)
     check('D2: the count comes from the start of the UTC day',
       /gateFailuresTodayByLocale\(admin, startOfDay\)/.test(window), null)
     check('D3: the read excludes rows with no refusal on them',

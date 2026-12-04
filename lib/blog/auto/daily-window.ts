@@ -44,10 +44,11 @@
 import type { createAdminClient } from '@/lib/supabase/admin'
 import { localesForDay, type BlogAutoLocale } from '@/lib/blog/auto/rotation'
 import {
-  localesPublishedSince, isLocaleGenerating, lastPublishedByLocale, gateFailuresTodayByLocale,
+  publishedCountsSince, isLocaleGenerating, lastPublishedByLocale, gateFailuresTodayByLocale,
 } from '@/lib/blog/auto/store'
-import { runBlogAutoPublish, type BlogAutoSummary } from '@/lib/blog/auto/runner'
+import { runBlogAutoPublish, type BlogAutoDeps, type BlogAutoSummary } from '@/lib/blog/auto/runner'
 import { isBlogAutoPublishEnabled } from '@/lib/blog/auto/cron-run'
+import { dailyTarget, SECOND_ARTICLE_MIN_REMAINING_MS } from '@/lib/blog/auto/pace'
 import { reportSilentMorning } from '@/lib/blog/auto/silent-morning'
 // The hours live in their own module so the silence check can read them without
 // importing this one back; re-exported here because every caller and the QA
@@ -101,6 +102,7 @@ export function starvationOrder(
   locales: readonly BlogAutoLocale[],
   lastPublished: Record<string, string | undefined>,
   failuresToday: Record<string, number> = {},
+  publishedToday: Record<string, number> = {},
 ): BlogAutoLocale[] {
   return locales
     .map((locale, index) => ({
@@ -108,9 +110,13 @@ export function starvationOrder(
       index,
       at: lastPublished[locale] ?? '',
       failed: failuresToday[locale] ?? 0,
+      done: publishedToday[locale] ?? 0,
     }))
     .sort((a, b) => (
-      a.failed !== b.failed
+      // Breadth first: every language gets its first article of the day before
+      // any gets a second, so a day cut short loses depth and not a language.
+      a.done !== b.done ? a.done - b.done
+      : a.failed !== b.failed
         ? a.failed - b.failed
         : a.at < b.at ? -1 : a.at > b.at ? 1 : a.index - b.index
     ))
@@ -140,15 +146,15 @@ export async function localesToWrite(
   nowMs: number,
 ): Promise<{ locales: BlogAutoLocale[]; busy: boolean }> {
   const startOfDay = startOfUtcDay(nowMs)
-  const published = new Set(await localesPublishedSince(admin, startOfDay))
+  const publishedToday = await publishedCountsSince(admin, startOfDay)
   const lastPublished = await lastPublishedByLocale(admin)
   const failuresToday = await gateFailuresTodayByLocale(admin, startOfDay)
   const out: BlogAutoLocale[] = []
   // localesForDay(), not the whole list: a language whose public tree is still
   // behind its flag has nowhere to publish to, and claiming its slot would end
   // the morning before the languages that do.
-  for (const locale of starvationOrder(localesForDay(), lastPublished, failuresToday)) {
-    if (published.has(locale)) continue
+  for (const locale of starvationOrder(localesForDay(), lastPublished, failuresToday, publishedToday)) {
+    if ((publishedToday[locale] ?? 0) >= dailyTarget()) continue
     if (await isLocaleGenerating(admin, locale)) return { locales: [], busy: true }
     out.push(locale)
   }
@@ -166,7 +172,7 @@ export async function nextLocaleToWrite(
 
 export async function runBlogDailyWindow(
   admin: Admin,
-  options: { env: NodeJS.ProcessEnv; now?: number; deadlineAt: number },
+  options: { env: NodeJS.ProcessEnv; now?: number; deadlineAt: number; deps?: BlogAutoDeps },
 ): Promise<BlogWindowResult> {
   const now = options.now ?? Date.now()
   if (!isBlogAutoPublishEnabled()) return RESULT('disabled')
@@ -198,7 +204,7 @@ export async function runBlogDailyWindow(
     // leaves it to the next quarter of an hour rather than dying mid-publish.
     if (Date.now() >= options.deadlineAt) return RESULT('no_time', locale)
 
-    const summary = await runBlogAutoPublish(admin, { locale, deadlineAt: options.deadlineAt })
+    const summary = await runBlogAutoPublish(admin, { locale, deadlineAt: options.deadlineAt }, options.deps)
     console.log('[blog-window] run complete', {
       locale,
       published: summary.published?.slug ?? null,
@@ -214,7 +220,10 @@ export async function runBlogDailyWindow(
       durationMs: summary.durationMs,
     })
     last = { state: 'ran', locale, summary }
-    // The pass ends on an article, and on a failure that used its generation.
+    // An article with time to spare is followed by the next language's in the
+    // same invocation. Anything else that used a generation (a gate refusal)
+    // ends the pass: that retry belongs to the next quarter of an hour.
+    if (summary.published && options.deadlineAt - Date.now() >= SECOND_ARTICLE_MIN_REMAINING_MS) continue
     if (!summary.skipped || !NOTHING_TO_WRITE.has(summary.skipped)) return last
   }
   // Every remaining language had an empty queue. The top-up ran for each of

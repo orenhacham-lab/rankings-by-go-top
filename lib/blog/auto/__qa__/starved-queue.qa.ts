@@ -32,6 +32,9 @@ import { MAX_ATTEMPTS, PLAN_TABLE, STALE_LOCK_MS } from '@/lib/blog/auto/store'
 import { TOPUP_FLOOR } from '@/lib/blog/auto/runner'
 import { FakeAdmin } from '@/lib/__qa__/_fake-admin'
 import type { createAdminClient } from '@/lib/supabase/admin'
+import { setDailyTargetForTests } from '@/lib/blog/auto/pace'
+// These suites describe the one-article-a-language day; the faster paces are in pace.qa.ts.
+setDailyTargetForTests(1)
 
 type Admin = ReturnType<typeof createAdminClient>
 let pass = 0, fail = 0
