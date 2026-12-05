@@ -14,6 +14,7 @@ import { loadOpportunityInputs, OpportunityLoadError } from '@/lib/gsc/opportuni
 import { buildOpportunities } from '@/lib/gsc/opportunities'
 import { loadDecisionsMap, DecisionError } from '@/lib/gsc/opportunities/decisions'
 import { buildClientRecommendations } from '@/lib/gsc/client-recommendations/builder'
+import { orderByLearning } from '@/lib/learning/order'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -41,9 +42,13 @@ export async function GET(request: Request) {
     const opportunities = buildOpportunities(inputs.rows, inputs.evidence, inputs.runMeta)
     const decisions = await loadDecisionsMap(auth.admin, auth.project.id) // fail-closed; hide decided
     const decidedOpportunityIds = new Set(decisions.keys())
-    const { recommendations, summary } = buildClientRecommendations({
+    const built = buildClientRecommendations({
       opportunities, decidedOpportunityIds, window: windowDays, projectId: auth.project.id,
     })
+    // Learning loop (off unless BOTH learning flags are "true"): measured outcomes of THIS project may change the ORDER
+    // of the same cards. Same cards in, same cards out; any failure keeps the original order.
+    const recommendations = await orderByLearning(auth.admin, auth.project.id, built.recommendations)
+    const summary = built.summary
 
     return Response.json({
       ok: true,

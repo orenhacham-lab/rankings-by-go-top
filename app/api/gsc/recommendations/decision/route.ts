@@ -13,6 +13,7 @@ import { isGscActionsEnabled } from '@/lib/gsc/config'
 import { recomputeOpportunities, upsertHideDecisionsBatch, deleteHideDecisionsBatch, DecisionError } from '@/lib/gsc/opportunities/decisions'
 import { OpportunityLoadError } from '@/lib/gsc/opportunities/load'
 import { buildClientRecommendations } from '@/lib/gsc/client-recommendations/builder'
+import { recordLearningAction } from '@/lib/learning/record'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -64,6 +65,16 @@ export async function POST(request: Request) {
       syncRunId: resolved.syncRunId, decision: decision as HideDecision, opportunities: resolved.opportunities,
     })
     const ok = result.failed === 0
+    // Learning loop (off unless LEARNING_RECORD_ENABLED): "already covered" is the customer saying the recommendation was
+    // handled, so it is remembered as an action with its baseline. Best effort; it can never change this response.
+    if (ok && decision === 'already_covered' && resolved.rec.affectedPage) {
+      const rec = resolved.rec
+      await recordLearningAction(auth.admin, {
+        projectId: auth.project.id, source: 'customer_marked_handled', strategyKey: rec.category, targetUrl: rec.affectedPage!,
+        targetQueries: [...new Set(rec.needGroups.flatMap((g) => [g.representativeQuery, ...g.relatedQueries]))].slice(0, 10),
+        hypothesis: `${rec.category}: marked as handled by the customer`, executedAt: new Date().toISOString(),
+      })
+    }
     return Response.json({
       ok,
       recommendationId,
