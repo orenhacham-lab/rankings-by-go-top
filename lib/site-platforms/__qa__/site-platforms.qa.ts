@@ -330,6 +330,24 @@ async function main() {
     const saveFailText = await saveFail.text()
     check('E15: a failed test saves nothing and answers a code, not Wix\'s words', saveFail.status === 400 && JSON.parse(saveFailText).reason === 'wix_auth_failed' && !saveFailText.includes('INTERNAL'))
     check('E16 MUT: a request without publish: true is caught', ({ ...buildWixDraftRequest(article, 'm'), publish: false } as { publish: boolean }).publish !== true)
+
+    // ── Wix design (formatted design in Ricos-native shapes) ──
+    const dArticle = { ...article, content_html: '<p><strong>Short answer: fit comes first, always.</strong></p><h2>Fit first</h2><p>Try shoes late in the day so your feet are at full size.</p><h2>Cushioning</h2><p>Softer is not always better for every runner out there.</p><h2>Budget</h2><p>Spend on fit before spending on brand names or tech.</p>', wix_design: { color: '#1a5fb4', lang: 'en' as const } }
+    const dReq = buildWixDraftRequest(dArticle, 'm-9')
+    const dNodes = dReq.draftPost.richContent as { nodes: { type: string; nodes: { textData?: { text: string; decorations: { type: string; colorData?: { foreground: string } }[] } }[] }[] }
+    const dTypes = dNodes.nodes.map((n) => n.type).join(',')
+    check('W1: lead becomes a quote block, takeaways a bullet list, no HTML node', dTypes.startsWith('BLOCKQUOTE,PARAGRAPH,BULLETED_LIST,HEADING') && !dTypes.includes('HTML'), dTypes)
+    const heads = dNodes.nodes.filter((n) => n.type === 'HEADING')
+    check('W2: headings carry the brand colour as a native text colour', heads.length === 3 && heads.every((h) => h.nodes.every((c) => c.textData?.decorations.some((d) => d.type === 'COLOR' && d.colorData?.foreground === '#1a5fb4'))))
+    check('W3: the lead label reads "In short"', JSON.stringify(dNodes.nodes[0]).includes('In short'))
+    const plain = buildWixDraftRequest(dArticle, 'm-9', false)
+    check('W4: without design (minimal) the body is exactly as before', JSON.stringify(plain.draftPost.richContent) === JSON.stringify(buildWixDraftRequest({ ...dArticle, wix_design: null }, 'm-9').draftPost.richContent) && !JSON.stringify(plain.draftPost.richContent).includes('COLOR') && !JSON.stringify(plain.draftPost.richContent).includes('BLOCKQUOTE'))
+    const retryCalls: WixCall[] = []
+    const retried = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, dArticle,
+      fakeWix(() => (retryCalls.length === 1 ? { status: 400, body: 'bad' } : { status: 200, body: { draftPost: { id: 'wix-2', url: 'https://owner.wixsite.com/blog/p' } } }), retryCalls))
+    check('W5: a rejected designed body is retried plain, and the post goes out', retried.ok && retryCalls.length === 2 && JSON.stringify(JSON.parse(retryCalls[1].body ?? '{}').draftPost.richContent).includes('COLOR') === false)
+    check('W5b: without a design a 400 is not retried', await (async () => { const c: WixCall[] = []; await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, { ...dArticle, wix_design: null }, fakeWix(() => ({ status: 400, body: 'x' }), c)); return c.length === 1 })())
+    check('W6 MUT: with the retry removed a 400 would fail the post (control: single attempt returns not ok)', await (async () => { const r = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, { ...dArticle, wix_design: null }, fakeWix(() => ({ status: 400, body: 'x' }))); return !r.ok })())
   }
 
   // ── F) dispatch ───────────────────────────────────────────────────────────
