@@ -20,6 +20,7 @@
  * "HTML body" field on a post, and an HTML-embed node would hide the text from
  * search engines inside an iframe.
  */
+import { wixDesignHtml } from '@/lib/content/article-style/wix-design'
 import type { SitePublishArticle, SitePublishResult, SiteErrorCode } from './types'
 
 export const WIX_API_BASE = 'https://www.wixapis.com'
@@ -207,7 +208,7 @@ function imageNode(src: string, alt: string | null): RicosNode {
 }
 
 /** Convert article HTML into a Ricos document (`draftPost.richContent`). Pure. */
-export function htmlToRicos(html: string): { nodes: RicosNode[] } {
+export function htmlToRicos(html: string, headingColor?: string | null): { nodes: RicosNode[] } {
   idSeq = 0
   const tokens = tokenize(String(html ?? ''))
   const nodes: RicosNode[] = []
@@ -272,18 +273,29 @@ export function htmlToRicos(html: string): { nodes: RicosNode[] } {
     }
   }
   flush()
+  // The project's brand colour on headings: a native Ricos text colour, never markup.
+  if (headingColor && /^#[0-9a-f]{6}$/i.test(headingColor)) {
+    for (const n of nodes) {
+      if (n.type !== 'HEADING') continue
+      for (const c of n.nodes) {
+        const td = c.textData as { decorations: Decoration[] } | undefined
+        if (td) td.decorations.push({ type: 'COLOR', colorData: { foreground: headingColor } })
+      }
+    }
+  }
   return { nodes }
 }
 
 /** The request body we send to CreateDraftPost. Exported for the QA suite. */
-export function buildWixDraftRequest(article: SitePublishArticle, memberId: string | null) {
+export function buildWixDraftRequest(article: SitePublishArticle, memberId: string | null, withDesign = true) {
+  const design = withDesign ? article.wix_design ?? null : null
   const image = article.featured_image_url && /^https:\/\//i.test(article.featured_image_url) ? article.featured_image_url : null
   const tags: { type: string; children?: string; props?: Record<string, string> }[] = []
   if (article.meta_title) tags.push({ type: 'title', children: article.meta_title })
   if (article.meta_description) tags.push({ type: 'meta', props: { name: 'description', content: article.meta_description } })
   const draftPost: Record<string, unknown> = {
     title: String(article.title ?? '').slice(0, 200),
-    richContent: htmlToRicos(article.content_html ?? ''),
+    richContent: design ? htmlToRicos(wixDesignHtml(article.content_html ?? '', design), design.color) : htmlToRicos(article.content_html ?? ''),
   }
   if (article.excerpt) draftPost.excerpt = article.excerpt.slice(0, 500)
   if (article.slug) draftPost.seoSlug = article.slug.slice(0, 100)
@@ -310,8 +322,12 @@ export async function publishToWix(
   fetchImpl: FetchLike = fetch as unknown as FetchLike,
 ): Promise<SitePublishResult> {
   if (!article.title || !article.content_html) return { ok: false, code: 'article_empty', retryable: false }
-  const body = buildWixDraftRequest(article, creds.memberId)
-  const res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(body) })
+  let res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(buildWixDraftRequest(article, creds.memberId)) })
+  // The designed body is rejected (a 400): publish the plain body instead, so the design never costs a post.
+  if (res.status === 400 && article.wix_design) {
+    console.warn('[wix-publish] designed body rejected, retrying plain')
+    res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(buildWixDraftRequest(article, creds.memberId, false)) })
+  }
   if (res.status < 200 || res.status >= 300) {
     // Wix requires an owner member for an app-created post. Without one (a blog
     // with no posts yet, so "test connection" could not read an author) a 400

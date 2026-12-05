@@ -99,6 +99,8 @@ export type SitePublishArticle = {
   published_at?: string | null
   updated_at?: string | null
   /** Publisher facts and language for structured_data; loaded by the orchestrator for a webhook. */
+  /** Wix only: the formatted design in Ricos-native shapes (lib/content/article-style/wix-design.ts); null or absent = plain body. */
+  wix_design?: { color: string; lang: 'he' | 'en' } | null
   schema_context?: { publisherName: string | null; publisherUrl: string | null; language: ContentLanguage; sameAs?: string[] } | null
 }
 
