@@ -344,7 +344,7 @@ async function main() {
     check('W4: without design (minimal) the body is exactly as before', JSON.stringify(plain.draftPost.richContent) === JSON.stringify(buildWixDraftRequest({ ...dArticle, wix_design: null }, 'm-9').draftPost.richContent) && !JSON.stringify(plain.draftPost.richContent).includes('COLOR') && !JSON.stringify(plain.draftPost.richContent).includes('BLOCKQUOTE'))
     const retryCalls: WixCall[] = []
     const retried = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, dArticle,
-      fakeWix((c) => (retryCalls.length === 1 ? { status: 400, body: 'bad' } : { status: 200, body: { draftPost: { id: 'wix-2', url: 'https://owner.wixsite.com/blog/p' } } }), retryCalls))
+      fakeWix(() => (retryCalls.length === 1 ? { status: 400, body: 'bad' } : { status: 200, body: { draftPost: { id: 'wix-2', url: 'https://owner.wixsite.com/blog/p' } } }), retryCalls))
     check('W5: a rejected designed body is retried plain, and the post goes out', retried.ok && retryCalls.length === 2 && JSON.stringify(JSON.parse(retryCalls[1].body ?? '{}').draftPost.richContent).includes('COLOR') === false)
     check('W5b: without a design a 400 is not retried', await (async () => { const c: WixCall[] = []; await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, { ...dArticle, wix_design: null }, fakeWix(() => ({ status: 400, body: 'x' }), c)); return c.length === 1 })())
     check('W6 MUT: with the retry removed a 400 would fail the post (control: single attempt returns not ok)', await (async () => { const r = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, { ...dArticle, wix_design: null }, fakeWix(() => ({ status: 400, body: 'x' }))); return !r.ok })())
