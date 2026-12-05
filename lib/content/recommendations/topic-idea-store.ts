@@ -293,6 +293,27 @@ export async function applyProImprovement(admin: Admin, projectId: string, ideaI
   return ideaToSuggestion(data as ContentTopicIdeaRow)
 }
 
+/**
+ * "Not a fit" on a topic that has no stored idea (the scan's stage-A topics, a ranking).
+ * Writes the topic as an already REJECTED idea (never deleted, never pending), so its
+ * fingerprint and wording stay in the dedupe corpus and the board does not offer it again.
+ * A pending row with the same fingerprint is rejected instead. Returns false on failure.
+ */
+export async function dismissTopic(admin: Admin, input: { projectId: string; userId: string; title: string; keyword?: string | null }): Promise<boolean> {
+  const nowIso = new Date().toISOString()
+  const fp = topicIdeaFingerprint(input.keyword, input.title)
+  if (!fp) return false
+  const { error } = await admin.from(TABLE).upsert({
+    user_id: input.userId, project_id: input.projectId, source: 'board_dismissed', batch_id: crypto.randomUUID(),
+    title: input.title, primary_keyword: input.keyword ?? null, fingerprint: fp,
+    status: 'rejected', rejected_at: nowIso, updated_at: nowIso,
+  }, { onConflict: 'project_id,fingerprint', ignoreDuplicates: true })
+  if (error) return false
+  await admin.from(TABLE).update({ status: 'rejected', rejected_at: nowIso, updated_at: nowIso })
+    .eq('project_id', input.projectId).eq('fingerprint', fp).eq('status', 'pending')
+  return true
+}
+
 /** Durably reject pending ideas by id. Returns count rejected (0 on missing table). */
 export async function rejectIdeas(admin: Admin, projectId: string, ideaIds: string[]): Promise<number> {
   if (ideaIds.length === 0) return 0

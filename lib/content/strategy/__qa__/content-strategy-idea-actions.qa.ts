@@ -25,7 +25,7 @@ import { join } from 'path'
 import { FakeAdmin } from '../../../__qa__/_fake-admin'
 import { rejectIdeas, markIdeasApprovedForTopics } from '../../recommendations/topic-idea-store'
 import {
-  IDEA_ENDPOINTS, applyIdeaOverrides, approveRequest, canRejectIdea, ideaTargetFromCard, keywordRequest,
+  IDEA_ENDPOINTS, applyIdeaOverrides, approveRequest, canRejectIdea, dismissRequest, ideaTargetFromCard, keywordRequest,
   normalizeKeyword, overrideSettled, readApproveOutcome, readRejectOutcome, rejectRequest,
   type IdeaOverride, type IdeaTarget,
 } from '../ideas'
@@ -84,7 +84,9 @@ async function main() {
     check('R2-MUT: sending a scan topic to the bulk route fails R2', !viaTopics({ url: IDEA_ENDPOINTS.approve, body: { projectId: P, topic: scan.title } }, scan.title, undefined))
     const rej = rejectRequest('i1', P)
     check('R3: "not a fit" sends the one idea to the reject route', rej.url === '/api/content/automation/topic-ideas/reject' && JSON.stringify(rej.body) === JSON.stringify({ projectId: P, ideaIds: ['i1'] }))
-    check('R3b: only a stored idea, with automation on, can be rejected', canRejectIdea(plan, true) && !canRejectIdea(plan, false) && !canRejectIdea(scan, true) && !canRejectIdea(ranking, true))
+    check('R3b: with automation on every idea (stored, scan, ranking) can be rejected; with it off none', canRejectIdea(plan, true) && !canRejectIdea(plan, false) && canRejectIdea(scan, true) && canRejectIdea(ranking, true) && !canRejectIdea(scan, false))
+    const dis = dismissRequest(scan, P)
+    check('R3c: "not a fit" on a scan topic goes to the dismiss route with its title', dis.url === '/api/content/automation/topic-ideas/dismiss' && dis.body.title === scan.title && dis.body.projectId === P)
     const kw = keywordRequest('trail shoes', P)
     const keywordOk = (r: typeof kw) => {
       const t = (r.body.topics as Record<string, unknown>[])[0]
@@ -243,7 +245,7 @@ async function main() {
     const clickOnly = (s: string) => !/useEffect/.test(s) && (s.match(/await send\(/g) ?? []).length === 5
       && /const answer = await send\(req\)/.test(s) && /for \(const req of removePlannedRequests\(t, projectId\)\)/.test(s)
       && (s.match(/fetch\(/g) ?? []).length === 1 && /fetch\(req\.url/.test(s)
-      && /send\(req\)[\s\S]*send\(rejectRequest\(/.test(s)
+      && /send\(req\)[\s\S]*send\(t\.ideaId \? rejectRequest\(/.test(s)
       && /await send\(\{ url: STRATEGY_SCHEDULE_ENDPOINTS\.schedule/.test(s)
       && (s.match(/await scheduleApproved\(/g) ?? []).length === 2
     check('U5: every request is one of the three actions, never on its own', clickOnly(hook))

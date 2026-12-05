@@ -79,6 +79,8 @@ export type StrategyArticle = {
 }
 
 export type StrategyData = {
+  /** Titles and keywords of ideas the owner already turned down (never shown again as scan or ranking ideas). */
+  dismissed?: string[]
   ideas: StrategyIdea[]
   topics: StrategyTopic[]
   articles: StrategyArticle[]
@@ -427,6 +429,18 @@ export function sameTopicKey(s: string | null | undefined): string {
   return segmentToSpaces((s ?? '').toLowerCase().normalize('NFKC').replace(/[\p{P}\p{S}]+/gu, ' '))
 }
 
+/**
+ * The part of a title before its subtitle ("5 tips for X: a full guide" -> "5 tips for X").
+ * An article is often saved with a subtitle the idea never had, so the two differ only
+ * after the first colon or dash. Exact match of that head, not a fuzzy comparison; a head
+ * of fewer than 3 words is too generic to stand for a topic and is not used.
+ */
+export function topicHeadKey(title: string | null | undefined): string | null {
+  const head = (title ?? '').split(/\s[-–—|]\s|[:：]/)[0] ?? ''
+  const k = sameTopicKey(head)
+  return k.split(' ').filter(Boolean).length >= 3 && k !== sameTopicKey(title) ? k : null
+}
+
 const byTime = (a: string | null, b: string | null) => (Date.parse(a ?? '') || 0) - (Date.parse(b ?? '') || 0)
 
 function originOfTopic(source: string): StrategyOrigin {
@@ -499,11 +513,22 @@ export function buildStrategyBoard(input: {
 
   // Ideas: the engine's plan, then the scan's topics that nothing above already covers.
   const taken = new Set<string>()
-  for (const c of cards) taken.add(sameTopicKey(c.title))
+  for (const c of cards) {
+    taken.add(sameTopicKey(c.title))
+    const head = topicHeadKey(c.title)
+    if (head) taken.add(head)
+  }
+  // What the owner already turned down does not come back as a scan or ranking idea.
+  const dismissed = new Set((data.dismissed ?? []).map(sameTopicKey).filter(Boolean))
+  const covered = (title: string) => {
+    const k = sameTopicKey(title)
+    const head = topicHeadKey(title)
+    return !k || taken.has(k) || (!!head && taken.has(head)) || dismissed.has(k)
+  }
   const ideas = [...data.ideas].sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || byTime(b.createdAt, a.createdAt))
   for (const i of ideas) {
     const k = sameTopicKey(i.title)
-    if (taken.has(k)) continue
+    if (covered(i.title)) continue
     taken.add(k)
     cards.push({
       key: `idea:${i.id}`, column: 'ideas', title: i.title, keyword: i.primaryKeyword,
@@ -516,7 +541,7 @@ export function buildStrategyBoard(input: {
   const keywordsTaken = new Set(cards.map((c) => sameTopicKey(c.keyword)).filter(Boolean))
   for (const r of input.ranking ?? []) {
     const k = sameTopicKey(r.keyword)
-    if (!k || taken.has(k) || keywordsTaken.has(k)) continue
+    if (covered(r.keyword) || keywordsTaken.has(k)) continue
     taken.add(k)
     cards.push({
       key: `ranking:${k}`, column: 'ideas', title: r.keyword, keyword: null,
@@ -527,7 +552,7 @@ export function buildStrategyBoard(input: {
   if (seed.state !== 'ready' && seed.state !== 'none') {
     seed.topics.forEach((title, n) => {
       const k = sameTopicKey(title)
-      if (!k || taken.has(k)) return
+      if (covered(title)) return
       taken.add(k)
       cards.push({
         key: `scan:${n}`, column: 'ideas', title, keyword: keywordForTopic(title, seed.keywords),
