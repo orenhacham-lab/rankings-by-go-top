@@ -9,7 +9,7 @@ import { PublicNav } from '@/components/PublicNav'
 import { CONTAINER } from '@/components/public/marketing'
 import { ArticlesPromo } from '@/components/public/ArticlesPromo'
 import { ArticlePlans } from '@/components/public/articles/ArticlePlans'
-import { ArticleCta } from '@/components/public/articles/ArticleCta'
+import { ArticleCta, ArticleCtaInline } from '@/components/public/articles/ArticleCta'
 import { ArticleAuthorBox } from '@/components/public/articles/ArticleAuthorBox'
 import { sanitizePublicArticleHtml } from '@/lib/content/public-article-html'
 import { ARTICLES_COPY, articlesIndexHref } from '@/lib/articles/i18n'
@@ -18,6 +18,7 @@ import { getPublicArticle } from '@/lib/articles/server'
 import { withHeadingIds } from '@/lib/articles/headings'
 import { linkifyBareUrls, repairBodyLinks } from '@/lib/articles/bare-urls'
 import { withProductLinks } from '@/lib/articles/product-links'
+import { withInlineCta } from '@/lib/articles/inline-cta'
 import { splitArticleBlocks } from '@/lib/articles/widgets'
 import { readingMinutes } from '@/lib/articles/reading-time'
 import { resolveBillingMarket } from '@/lib/billing/server-market'
@@ -103,7 +104,7 @@ export async function ArticleView({ locale, slug }: { locale: PublicLocale; slug
   const { html, headings } = withHeadingIds(
     repairBodyLinks(withProductLinks(linkifyBareUrls(sanitizePublicArticleHtml(article.content)), locale)),
   )
-  const blocks = splitArticleBlocks(html)
+  const blocks = splitArticleBlocks(withInlineCta(html))
   const hasCta = blocks.some((b) => b.kind === 'widget' && b.widget === 'cta')
   // The index the author box is rendered at: just before a closing call to
   // action when the article has one, otherwise at the very end of the body.
@@ -237,6 +238,8 @@ export async function ArticleView({ locale, slug }: { locale: PublicLocale; slug
                     <div className="gt-article" dangerouslySetInnerHTML={{ __html: block.html }} />
                   ) : block.widget === 'plans' ? (
                     <ArticlePlans locale={locale} market={market} signedIn={signedIn} />
+                  ) : block.widget === 'cta-inline' ? (
+                    <ArticleCtaInline locale={locale} signedIn={signedIn} />
                   ) : (
                     <ArticleCta locale={locale} signedIn={signedIn} />
                   )}
