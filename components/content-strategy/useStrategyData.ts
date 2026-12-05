@@ -116,7 +116,7 @@ function readBoard(ok: boolean, body: unknown): StrategyData | null {
   if (!ok || !body || typeof body !== 'object') return null
   const b = body as Partial<StrategyData> & { ok?: unknown }
   if (b.ok !== true || !Array.isArray(b.ideas) || !Array.isArray(b.topics) || !Array.isArray(b.articles)) return null
-  return { ideas: b.ideas, topics: b.topics, articles: b.articles }
+  return { ideas: b.ideas, topics: b.topics, articles: b.articles, dismissed: Array.isArray(b.dismissed) ? b.dismissed.filter((x): x is string => typeof x === 'string') : [] }
 }
 
 function readAutoTopics(ok: boolean, body: unknown): boolean {

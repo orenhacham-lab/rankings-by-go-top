@@ -24,6 +24,8 @@ type Admin = ReturnType<typeof createAdminClient>
 export const OWN_SYNC_SCAN = 80
 
 export interface OwnSearchReading {
+  /** The project of our own property, so a caller can record against it. Additive. */
+  projectId?: string | null
   /** When the sync ran, so a stale reading can say it is stale. */
   syncedAt: string | null
   windowStart: string | null
@@ -40,11 +42,11 @@ export async function readOwnSearchRows(admin: Admin): Promise<OwnSearchReading 
 
   const { data: runs } = await admin
     .from('gsc_sync_runs')
-    .select('id, site_url, start_date, end_date, started_at')
+    .select('id, project_id, site_url, start_date, end_date, started_at')
     .eq('status', 'succeeded')
     .order('started_at', { ascending: false })
     .limit(OWN_SYNC_SCAN)
-  const run = ((runs ?? []) as { id: string; site_url: string | null; start_date: string | null; end_date: string | null; started_at: string | null }[])
+  const run = ((runs ?? []) as { id: string; project_id?: string | null; site_url: string | null; start_date: string | null; end_date: string | null; started_at: string | null }[])
     .find((r) => host(r.site_url ?? '') === ours)
   if (!run) return null
 
@@ -54,6 +56,7 @@ export async function readOwnSearchRows(admin: Admin): Promise<OwnSearchReading 
     .eq('sync_run_id', run.id)
 
   return {
+    projectId: run.project_id ?? null,
     syncedAt: run.started_at ?? null,
     windowStart: run.start_date ?? null,
     windowEnd: run.end_date ?? null,

@@ -165,7 +165,7 @@ export async function createSeedRun(
       trigger: input.trigger,
       stage: input.stage,
       status: 'running',
-      summary: input.summary,
+      summary: stripNul(input.summary),
       lease_expires_at: lease,
       started_at: nowIso,
     })
@@ -182,7 +182,7 @@ export async function createSeedRun(
         user_id: scope.userId,
         step,
         status: 'pending',
-        detail: input.stepDetail?.[step] ?? {},
+        detail: stripNul(input.stepDetail?.[step] ?? {}),
       })),
     )
   if (steps.error) {
@@ -269,6 +269,22 @@ export async function listSeedSteps(db: ReadDb, scope: SeedScope, runId: string)
   return (data as SeedStepRow[] | null) ?? []
 }
 
+/**
+ * Postgres jsonb refuses the NUL character (22P05, "\\u0000 cannot be converted to
+ * text"), and a page can carry one in its markup. Everything read from a site goes
+ * through here before it is written, so one stray byte in a page cannot fail the write
+ * and leave the run stalled for good: the cron would resume it, read the same page, and
+ * fail the same way.
+ */
+export function stripNul<T>(value: T): T {
+  if (typeof value === 'string') return (value.includes('\u0000') ? value.replace(/\u0000/g, '') : value) as T
+  if (Array.isArray(value)) return value.map(stripNul) as T
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k.replace(/\u0000/g, ''), stripNul(v)])) as T
+  }
+  return value
+}
+
 export type StepPatch = {
   status: SeedStepStatus
   item_count?: number | null
@@ -288,7 +304,7 @@ export async function updateSeedStep(
 ): Promise<boolean> {
   const { data, error } = await admin
     .from('project_seed_steps')
-    .update(patch)
+    .update(patch.detail ? { ...patch, detail: stripNul(patch.detail) } : patch)
     .eq('run_id', runId)
     .eq('step', step)
     .eq('project_id', scope.projectId)
@@ -386,7 +402,7 @@ export function writeSeedSummary(
   lease: string,
   summary: SeedSummary,
 ): Promise<boolean> {
-  return fencedRunUpdate(admin, scope, runId, lease, { summary })
+  return fencedRunUpdate(admin, scope, runId, lease, { summary: stripNul(summary) })
 }
 
 /**

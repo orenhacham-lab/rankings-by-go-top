@@ -93,7 +93,7 @@ export async function handleStrategyGet(request: Request, deps: StrategyRouteDep
   const owned = (table: string, cols: string) => admin.from(table).select(cols).eq('project_id', project.id).eq('user_id', user.id)
 
   try {
-    const [ideaRows, approvedRows, topicRows, articleRows, autoTopics] = await Promise.all([
+    const [ideaRows, approvedRows, topicRows, articleRows, autoTopics, rejectedRows] = await Promise.all([
       rows(owned('content_topic_ideas', 'id, title, primary_keyword, suggestion_reason, score, source, created_at').eq('status', 'pending')),
       // An approved idea became a topic: its reason is that topic's "why".
       // source_context 'auto_topup' marks the topics the monthly top-up prepared.
@@ -101,7 +101,15 @@ export async function handleStrategyGet(request: Request, deps: StrategyRouteDep
       rows(owned('article_topics', 'id, topic, primary_keyword, status, source, suggestion_reason, created_at').neq('status', 'rejected')),
       rows(owned('generated_articles', 'id, topic_id, title, status, scheduled_at, published_at, created_at')),
       Promise.resolve().then(() => deps.entitled(user.id, admin)).catch(() => false),
+      // Turned down by the owner: the board never offers these again as scan or ranking ideas.
+      rows(owned('content_topic_ideas', 'title, primary_keyword').eq('status', 'rejected').limit(1_000)),
     ])
+    const dismissed: string[] = []
+    for (const r of rejectedRows) {
+      const t = str(r.title), k = str(r.primary_keyword, 200)
+      if (t) dismissed.push(t)
+      if (k) dismissed.push(k)
+    }
 
     const approvedReason = new Map<string, string>()
     const prepared = new Map<string, { at: string; source: string | null }>()
@@ -143,7 +151,7 @@ export async function handleStrategyGet(request: Request, deps: StrategyRouteDep
       })
     }
 
-    return Response.json({ ok: true, ideas, topics, articles, autoTopics } satisfies StrategyGetResponse, { status: 200, headers: NO_STORE })
+    return Response.json({ ok: true, ideas, topics, articles, dismissed, autoTopics } satisfies StrategyGetResponse, { status: 200, headers: NO_STORE })
   } catch {
     return refuse(500, 'internal')
   }

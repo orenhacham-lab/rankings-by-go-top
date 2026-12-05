@@ -24,6 +24,8 @@ import { recordPublishFinalFailureAlert, recordPublishBlockedAlert, resolvePubli
 import { enqueueGbpPostForPublishedArticle } from '@/lib/gbp/auto-post'
 import { ensureProjectKeywordFromPublishedArticle } from '@/lib/content/keyword-from-article'
 import { loadSchemaContext } from '@/lib/content/article-visibility'
+import { readArticleStyleForArticle } from '@/lib/content/article-style/store'
+import { wixDesignFor } from '@/lib/content/article-style/wix-design'
 import { composeWebhookBody } from '@/lib/content/article-style/publish'
 import type { PublishItemResult } from '@/lib/content/automation/publish-item'
 
@@ -97,9 +99,17 @@ export async function publishArticleToSite(
   if (platform === 'webhook') {
     try { article.schema_context = await loadSchemaContext(admin, projectId, article.topic_id) } catch { article.schema_context = null }
     // The body with its inline images and the project's article design
-    // (lib/content/article-style/publish.ts). Wix keeps the plain body: its rich
-    // content has no place for styled boxes.
+    // (lib/content/article-style/publish.ts). Wix gets its own native-shape
+    // design below (wix-design.ts), never styled boxes.
     if (article.content_html) article.content_html = await composeWebhookBody(admin, article.id, article.content_html)
+  }
+
+  if (platform === 'wix' && article.content_html) {
+    // The project's chosen design, in the shapes Wix rich content has (best effort: a failure keeps the plain body).
+    try {
+      const { style } = await readArticleStyleForArticle(admin, article.id)
+      article.wix_design = wixDesignFor(style, article.content_html)
+    } catch { article.wix_design = null }
   }
 
   const adapter = (deps.adapters ?? SITE_ADAPTERS)[platform]

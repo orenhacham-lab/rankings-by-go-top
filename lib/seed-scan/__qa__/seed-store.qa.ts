@@ -33,6 +33,7 @@ import {
   seedRunStatus,
   startSeedStageB,
   takeSeedLease,
+  stripNul,
   updateSeedStep,
   writeSeedSummary,
   type SeedRunRow,
@@ -173,6 +174,25 @@ async function main() {
     check('…and read back with the others untouched', steps.find((s) => s.step === 'a1')?.status === 'done' && steps.filter((s) => s.status === 'pending').length === 3)
     check('the next step is the first not finished', nextSeedStep('a', steps as never) === 'a2')
     check('a missing step row is not written by an update', (await updateSeedStep(admin, SCOPE, id, 'b1', { status: 'done' })) === false)
+  }
+
+  console.log('\n4b) A NUL character in a page never reaches the database (jsonb refuses it)')
+  {
+    const NUL = String.fromCharCode(0)
+    const { admin, tables } = world(projectRow())
+    const created = await createSeedRun(admin, SCOPE, { trigger: 'create', stage: 'a', summary: summary(), now: NOW })
+    if (!created.ok) return finish()
+    const id = created.run.id
+    const hasNul = (v: unknown) => JSON.stringify(v).includes('\\u0000')
+    const dirty = { signals: { text: `before${NUL}after`, h1: [`a${NUL}b`], [`k${NUL}`]: 1 }, keep: 'x' }
+    check('N1: the sanitiser removes it from strings, arrays and keys and keeps the rest',
+      !hasNul(stripNul(dirty)) && (stripNul(dirty).signals.text === 'beforeafter') && stripNul(dirty).keep === 'x' && stripNul(5) === 5 && stripNul(null) === null)
+    check('N2: a step detail holding one is written, without it',
+      await updateSeedStep(admin, SCOPE, id, 'a1', { status: 'done', detail: dirty }) && !hasNul(tables.project_seed_steps.find((r) => r.step === 'a1')?.detail))
+    check('N3: a snapshot holding one is written, without it',
+      await writeSeedSummary(admin, SCOPE, id, tables.project_seed_runs[0].lease_expires_at as string, { ...summary(), domain: `a${NUL}b.com` } as never) && !hasNul(tables.project_seed_runs[0].summary))
+    // Mutation control: the same detail, unsanitised, is exactly what Postgres refuses.
+    check('N-MUT: unsanitised, the detail does carry the character (so N2 proves the sanitiser)', hasNul(dirty))
   }
   const v = (list: [string, SeedStepStatus, string?][]) => seedRunStatus('a', list.map(([step, status, error_code]) => ({ step: step as never, status, error_code: error_code ?? null })))
   check('verdict: every step done or skipped → done', JSON.stringify(v([['a1', 'done'], ['a2', 'skipped', 'storefront_locked'], ['a3', 'done'], ['a4', 'done']])) === '{"status":"done","errorCode":null}')

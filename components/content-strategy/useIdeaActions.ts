@@ -13,7 +13,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import {
   applyIdeaOverrides, approveRequest, keywordRequest, normalizeKeyword, overrideSettled,
   readApproveOutcome, readApprovedTopicId, readCreatedOverlap, readRejectOutcome, readRemovePlannedOutcome,
-  rejectRequest, removePlannedRequests,
+  rejectRequest, dismissRequest, removePlannedRequests,
   type IdeaOutcome, type IdeaOverride, type IdeaRequest, type IdeaTarget, type PlannedTarget,
 } from '@/lib/content/strategy/ideas'
 import { sameTopicKey, type StrategyData } from '@/lib/content/strategy/board'
@@ -145,11 +145,11 @@ export function useIdeaActions({ projectId, automation, dict, toast, onChanged, 
   }, [projectId, automation, a, ops, say, onChanged, onScheduled, overlapCopy])
 
   const reject = useCallback(async (t: IdeaTarget) => {
-    if (!projectId || !t.ideaId || inFlight.current.has(t.key)) return
+    if (!projectId || inFlight.current.has(t.key)) return
     inFlight.current.add(t.key)
     ops.busy(t.key, 'reject')
-    ops.hold({ kind: 'reject', key: t.key, ideaId: t.ideaId })
-    const { ok, body } = await send(rejectRequest(t.ideaId, projectId))
+    ops.hold({ kind: 'reject', key: t.key, ideaId: t.ideaId, title: t.title })
+    const { ok, body } = await send(t.ideaId ? rejectRequest(t.ideaId, projectId) : dismissRequest(t, projectId))
     if (readRejectOutcome(ok, body)) {
       ops.settle(t.key)
       say(a.rejected, 'success')

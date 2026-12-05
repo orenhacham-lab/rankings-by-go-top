@@ -33,6 +33,7 @@ import { readOverlap, type OverlapPayload } from '@/lib/content/cannibalization/
 export const IDEA_ENDPOINTS = {
   approve: '/api/content/automation/topics/bulk',
   reject: '/api/content/automation/topic-ideas/reject',
+  dismiss: '/api/content/automation/topic-ideas/dismiss',
   topic: '/api/content/topics',
 } as const
 
@@ -63,9 +64,13 @@ export function approvesThroughIdeas(t: IdeaTarget, automation: boolean): boolea
   return automation && t.origin === 'plan' && !!t.ideaId
 }
 
-/** "Not a fit" needs a stored idea to remember; the scan's topics and the rankings have none. */
+/**
+ * "Not a fit" is offered on every idea. A stored idea is rejected by id; the scan's topics and
+ * the rankings have no stored row, so one is written as already rejected (dismissRequest), which
+ * is what makes them stay gone.
+ */
 export function canRejectIdea(t: IdeaTarget, automation: boolean): boolean {
-  return approvesThroughIdeas(t, automation)
+  return approvesThroughIdeas(t, automation) || (automation && (t.origin === 'scan' || t.origin === 'ranking') && t.title.trim().length > 0)
 }
 
 export function approveRequest(t: IdeaTarget, projectId: string, automation: boolean): IdeaRequest {
@@ -93,6 +98,11 @@ export function approveRequest(t: IdeaTarget, projectId: string, automation: boo
 
 export function rejectRequest(ideaId: string, projectId: string): IdeaRequest {
   return { url: IDEA_ENDPOINTS.reject, body: { projectId, ideaIds: [ideaId] } }
+}
+
+/** "Not a fit" on a scan or ranking idea: remember it as rejected, so it is not offered again. */
+export function dismissRequest(t: IdeaTarget, projectId: string): IdeaRequest {
+  return { url: IDEA_ENDPOINTS.dismiss, body: { projectId, title: t.title, ...(t.keyword ? { keyword: t.keyword } : {}) } }
 }
 
 // ── Taking a planned topic out again ──────────────────────────────────────
@@ -219,7 +229,7 @@ export function readRejectOutcome(ok: boolean, body: unknown): boolean {
  */
 export type IdeaOverride =
   | { kind: 'approve'; key: string; ideaId: string | null; title: string; keyword: string | null; reason: string | null; at: string }
-  | { kind: 'reject'; key: string; ideaId: string }
+  | { kind: 'reject'; key: string; ideaId: string | null; title?: string }
   | { kind: 'removeTopic'; key: string; topicId: string }
   | { kind: 'keyword'; key: string; title: string; at: string }
 
@@ -234,10 +244,15 @@ export function applyIdeaOverrides(data: StrategyData, overrides: readonly IdeaO
   if (overrides.length === 0) return data
   let ideas = data.ideas
   let topics = data.topics
+  let dismissed = data.dismissed ?? []
   for (const o of overrides) {
     if ((o.kind === 'approve' || o.kind === 'reject') && o.ideaId) {
       const id = o.ideaId
       ideas = ideas.filter((i) => i.id !== id)
+    }
+    if (o.kind === 'reject' && !o.ideaId && o.title) {
+      dismissed = [...dismissed, o.title]
+      continue
     }
     if (o.kind === 'removeTopic') {
       const id = o.topicId
@@ -257,7 +272,7 @@ export function applyIdeaOverrides(data: StrategyData, overrides: readonly IdeaO
       }]
     }
   }
-  return { ideas, topics, articles: data.articles }
+  return { ideas, topics, articles: data.articles, dismissed }
 }
 
 /** Whether the rows the server sent already show what the override stands in for. */
@@ -265,6 +280,10 @@ export function overrideSettled(data: StrategyData, o: IdeaOverride): boolean {
   if (o.kind === 'removeTopic') {
     const t = data.topics.find((x) => x.id === o.topicId)
     return !t || t.status === 'rejected'
+  }
+  if (o.kind === 'reject' && !o.ideaId) {
+    const k = sameTopicKey(o.title)
+    return (data.dismissed ?? []).some((d) => sameTopicKey(d) === k)
   }
   const ideaGone = !('ideaId' in o) || !o.ideaId || !data.ideas.some((i) => i.id === o.ideaId)
   if (o.kind === 'reject') return ideaGone

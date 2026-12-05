@@ -518,7 +518,7 @@ export const dashboardEn = {
       readOnly: 'These settings are not open for editing on your account yet. Until then, articles are created as they are today: minimal design and one opening image.',
       loadFailed: 'We could not load the design settings. Try again in a moment.',
       retry: 'Try again',
-      wixNote: 'On Wix the article is published in the minimal design, in the Wix editor. The image style and image count apply there too.',
+      wixNote: 'On Wix the formatted design is published in a lighter version: the summary as a highlighted quote, the key takeaways as a list and headings in the brand colour. FAQ cards, framed tables and the call to action are not included. The image style and image count apply there too.',
       colors: {
         label: 'Brand colours',
         hint: 'The first colour leads: headings, frames and the call to action. The second, if any, highlights the key takeaways.',

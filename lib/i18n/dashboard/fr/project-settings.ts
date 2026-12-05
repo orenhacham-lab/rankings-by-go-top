@@ -248,7 +248,7 @@ export const projectSettingsFr: DeepPartial<DashboardDictionary> = {
       readOnly: 'Ces réglages ne sont pas encore modifiables sur votre compte. D’ici là, les articles sont créés comme aujourd’hui : design minimal et une image d’ouverture.',
       loadFailed: 'Impossible de charger les réglages de design. Réessayez dans un instant.',
       retry: 'Réessayer',
-      wixNote: 'Sur Wix, l’article est publié avec le design minimal, dans l’éditeur Wix. Le style et le nombre d’images s’appliquent aussi là-bas.',
+      wixNote: 'Sur Wix, le design mis en forme est publié dans une version allégée : le résumé en citation mise en valeur, les points clés en liste et les titres dans la couleur de la marque. Les cartes de questions fréquentes, les tableaux encadrés et l’appel à l’action n’y figurent pas. Le style et le nombre d’images s’appliquent aussi là-bas.',
       colors: {
         label: 'Couleurs de la marque',
         hint: 'La première couleur domine : titres, encadrés et appel à l’action. La seconde, s’il y en a une, met en valeur les idées clés.',

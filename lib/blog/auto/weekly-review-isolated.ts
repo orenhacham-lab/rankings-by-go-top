@@ -34,6 +34,9 @@ import { cannibalSummary, cannibalTable } from '@/lib/blog/auto/cannibal'
 import { isBlogAutoLocale, type BlogAutoLocale } from '@/lib/blog/auto/rotation'
 import { readOwnSearchRows } from '@/lib/blog/auto/own-search'
 import { PLAN_TABLE } from '@/lib/blog/auto/store'
+import { isLearningFeedbackEnabled, isLearningRecordEnabled } from '@/lib/learning/config'
+import { reorder, type FeedbackHistory } from '@/lib/learning/feedback'
+import { BLOG_STRATEGY, recordBlogProposals } from '@/lib/learning/blog'
 
 /** UTC day of week the report runs on. 0 is Sunday. */
 export const REVIEW_DAY = 0
@@ -64,6 +67,8 @@ export type IsolatedWeeklyReviewOutcome =
   | { status: 'not_production' | 'not_due' | 'no_time' | 'no_data' | 'error' }
 
 export interface WeeklyReviewData {
+  /** Our own property's project, for recording proposals. Optional and additive. */
+  projectId?: string | null
   syncedAt: string | null
   windowStart: string | null
   windowEnd: string | null
@@ -72,8 +77,8 @@ export interface WeeklyReviewData {
   articles: { slug: string; locale: BlogAutoLocale; plannedKeyword: string | null; publishedAt: string | null }[]
 }
 
-/** Pure: the report a reading produces. */
-export function buildWeeklyReview(data: WeeklyReviewData, now: number = Date.now()): BlogWeeklyReview {
+/** Pure: the outcome table of a reading (shared by the report and by the learning proposals). */
+export function blogOutcomes(data: WeeklyReviewData, now: number) {
   const bySlug = rowsBySlug(data.rows)
   const inputs: ArticleOutcomeInput[] = data.articles.map((a) => ({
     locale: a.locale,
@@ -82,7 +87,25 @@ export function buildWeeklyReview(data: WeeklyReviewData, now: number = Date.now
     publishedAt: a.publishedAt,
     rows: bySlug.get(a.slug) ?? [],
   }))
-  const outcomes = outcomeTable(inputs, now)
+  return outcomeTable(inputs, now)
+}
+
+/**
+ * The actionable rows, in table order — or, when measured history is supplied (feedback flag on), reordered by it.
+ * The SAME rows come out either way; only their order and a trailing note change.
+ */
+function orderedTop(outcomes: ReturnType<typeof outcomeTable>, history: FeedbackHistory | null, now: number): { o: ReturnType<typeof outcomeTable>[number]; note: string }[] {
+  const rows = outcomes.filter((o) => o.verdict !== 'waiting' && o.verdict !== 'holding')
+  if (!history) return rows.map((o) => ({ o, note: '' }))
+  const { items, verdicts } = reorder(rows, (o) => ({
+    strategyKey: BLOG_STRATEGY[o.verdict] ?? `article_${o.verdict}`, targetUrl: o.target?.page ?? null, tier: 0,
+  }), history, now)
+  return items.map((o, i) => ({ o, note: verdicts[i] === 'neutral' || verdicts[i] === 'insufficient_evidence' ? '' : ` [${verdicts[i]}]` }))
+}
+
+/** Pure: the report a reading produces. */
+export function buildWeeklyReview(data: WeeklyReviewData, now: number = Date.now(), history: FeedbackHistory | null = null): BlogWeeklyReview {
+  const outcomes = blogOutcomes(data, now)
   const clusters = cannibalTable(data.rows)
   return {
     syncedAt: data.syncedAt,
@@ -91,10 +114,9 @@ export function buildWeeklyReview(data: WeeklyReviewData, now: number = Date.now
     rows: data.rows.length,
     articles: data.articles.length,
     outcomes: outcomeSummary(outcomes),
-    top: outcomes
-      .filter((o) => o.verdict !== 'waiting' && o.verdict !== 'holding')
+    top: orderedTop(outcomes, history, now)
       .slice(0, REVIEW_TABLE_ROWS)
-      .map((o) => `${o.locale} ${o.slug}: ${o.verdict} — ${o.reason}`),
+      .map(({ o, note }) => `${o.locale} ${o.slug}: ${o.verdict} — ${o.reason}${note}`),
     cannibal: cannibalSummary(clusters),
     cannibalTop: clusters.slice(0, REVIEW_TABLE_ROWS).map((c) => `${c.split} split — ${c.reason}`),
   }
@@ -154,7 +176,26 @@ export async function runIsolatedBlogWeeklyReview(
   try {
     const data = await read()
     if (!data || !data.rows.length) return { status: 'no_data' }
-    const review = buildWeeklyReview(data, clock.getTime())
+    // The learning loop (lib/learning), off unless LEARNING_RECORD_ENABLED. It only ever (a) reads measured history
+    // to REORDER this log's rows (also needs LEARNING_FEEDBACK_ENABLED) and (b) records proposals. Any failure in it
+    // leaves the report exactly as it was.
+    let learnAdmin: Awaited<ReturnType<typeof import('@/lib/supabase/admin').createAdminClient>> | null = null
+    let history: FeedbackHistory | null = null
+    if (isLearningRecordEnabled(env) && data.projectId) {
+      try {
+        const { createAdminClient } = await import('@/lib/supabase/admin')
+        const { loadFeedbackHistory } = await import('@/lib/learning/store')
+        learnAdmin = createAdminClient()
+        if (isLearningFeedbackEnabled(env)) history = await loadFeedbackHistory(learnAdmin, data.projectId)
+      } catch (e) {
+        console.error('[learning] review read failed', { message: e instanceof Error ? e.message : String(e) })
+      }
+    }
+    const review = buildWeeklyReview(data, clock.getTime(), history)
+    if (learnAdmin && data.projectId) {
+      try { await recordBlogProposals(learnAdmin, data.projectId, blogOutcomes(data, clock.getTime()), env) }
+      catch (e) { console.error('[learning] proposals failed', { message: e instanceof Error ? e.message : String(e) }) }
+    }
     console.log('[blog-weekly-review] reading', {
       syncedAt: review.syncedAt, window: `${review.windowStart}..${review.windowEnd}`,
       rows: review.rows, articles: review.articles, outcomes: review.outcomes, cannibal: review.cannibal,
