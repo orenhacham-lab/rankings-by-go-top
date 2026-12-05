@@ -253,7 +253,7 @@ export const projectSettingsPl: DeepPartial<DashboardDictionary> = {
       readOnly: 'Tych ustawień nie można jeszcze zmieniać na tym koncie. Do tego czasu artykuły powstają tak jak dziś: minimalny wygląd i jedno zdjęcie otwierające.',
       loadFailed: 'Nie udało się wczytać ustawień wyglądu. Prosimy spróbować za chwilę.',
       retry: 'Spróbuj ponownie',
-      wixNote: 'W Wix artykuł jest publikowany w edytorze Wix z minimalnym wyglądem. Styl i liczba zdjęć obowiązują tam również.',
+      wixNote: 'W Wix sformatowany wygląd jest publikowany w wersji uproszczonej: streszczenie jako wyróżniony cytat, najważniejsze punkty jako lista i nagłówki w kolorze marki. Karty z częstymi pytaniami, tabele w ramce i wezwanie do działania nie są uwzględniane. Styl i liczba zdjęć obowiązują tam również.',
       colors: {
         label: 'Kolory marki',
         hint: 'Pierwszy kolor nadaje ton: nagłówki, bloki i wezwanie do działania. Drugi, jeśli jest, wyróżnia najważniejsze punkty.',

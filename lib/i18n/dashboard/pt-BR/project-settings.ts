@@ -246,7 +246,7 @@ export const projectSettingsPtBR: DeepPartial<DashboardDictionary> = {
       readOnly: 'Estas configurações ainda não estão abertas para edição na sua conta. Até lá, os artigos são criados como antes: design mínimo e uma imagem de abertura.',
       loadFailed: 'Não foi possível carregar as configurações de design. Tente novamente em instantes.',
       retry: 'Tentar novamente',
-      wixNote: 'No Wix, o artigo é publicado com o design mínimo, dentro do editor do Wix. O estilo e o número de imagens também valem lá.',
+      wixNote: 'No Wix, o design formatado é publicado em uma versão leve: o resumo como citação em destaque, os pontos principais como lista e os títulos na cor da marca. Os cartões de perguntas frequentes, as tabelas com moldura e a chamada para ação não entram. O estilo e o número de imagens também valem lá.',
       colors: {
         label: 'Cores da marca',
         hint: 'A primeira cor manda: títulos, molduras e a chamada para ação. A segunda, se houver, destaca as ideias principais.',
