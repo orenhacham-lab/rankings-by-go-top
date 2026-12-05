@@ -50,3 +50,34 @@ export function ArticleCta({ locale, signedIn }: { locale: PublicLocale; signedI
     </aside>
   )
 }
+
+/**
+ * THE COMPACT CALL TO ACTION, MID-ARTICLE — `<div class="gt-cta-inline"></div>`.
+ *
+ * The closing card is seen only by readers who finish; most do not. This one
+ * sits after the second section, where the article has made its first point,
+ * and carries the same words as the closing card (no second copy to keep true
+ * in eleven languages): the question as the headline, the trial as the action,
+ * the account-free check as the quiet alternative.
+ */
+export function ArticleCtaInline({ locale, signedIn }: { locale: PublicLocale; signedIn: boolean }) {
+  const copy = ARTICLES_COPY[locale].widgets.cta
+  const checkHref = locale === 'he' ? '/free-check' : `/${locale}/free-check`
+
+  return (
+    <aside className="my-10 flex flex-col gap-4 rounded-card border border-line border-s-4 border-s-action bg-action-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="min-w-0">
+        <p className="text-section font-bold tracking-tight text-ink text-balance">{copy.title}</p>
+        <a
+          href={checkHref}
+          className="mt-1 inline-block rounded-control text-caption font-semibold text-body underline-offset-4 hover:text-action hover:underline"
+        >
+          {copy.secondary}
+        </a>
+      </div>
+      <ButtonLink href={signedIn ? '/dashboard' : authHref('signup', locale)} size="md" className="shrink-0">
+        {copy.primary}
+      </ButtonLink>
+    </aside>
+  )
+}

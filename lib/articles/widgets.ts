@@ -11,6 +11,7 @@
  *
  *   <div class="gt-plans"></div>   the plan cards, priced in the visitor's currency
  *   <div class="gt-cta"></div>     the trial call to action
+ *   <div class="gt-cta-inline"></div>  the compact mid-article call to action
  *
  * A class, not a `data-` attribute, because the sanitizer's allow-list already
  * carries `class` for every tag (lib/content/public-article-html.ts) — a new
@@ -21,7 +22,7 @@
  * empty div it is, rather than erasing the paragraph around it.
  */
 
-export const ARTICLE_WIDGETS = ['plans', 'cta'] as const
+export const ARTICLE_WIDGETS = ['plans', 'cta', 'cta-inline'] as const
 export type ArticleWidget = (typeof ARTICLE_WIDGETS)[number]
 
 export type ArticleBlock =
