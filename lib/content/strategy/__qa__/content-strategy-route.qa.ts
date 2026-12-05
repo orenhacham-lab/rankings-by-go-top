@@ -137,7 +137,7 @@ async function main() {
     const src = strip(read('lib/content/strategy/http.ts'))
     const ownedOnly = (s: string) => (s.match(/admin\.from\(/g) ?? []).length === 1
       && /const owned = \(table: string, cols: string\) => admin\.from\(table\)\.select\(cols\)\.eq\('project_id', project\.id\)\.eq\('user_id', user\.id\)/.test(s)
-      && (s.match(/owned\('/g) ?? []).length === 4
+      && (s.match(/owned\('/g) ?? []).length === 5
     check('O3: every table is read through the one helper that applies both filters', ownedOnly(src))
     check('O-MUT: a helper without the owner filter fails O3', !ownedOnly(src.replace(".eq('user_id', user.id)", '')))
     check('O-MUT2: a second, unfiltered read fails O3', !ownedOnly(src.replace('rows(owned(\'generated_articles\'', "rows(admin.from('generated_articles').select('*') as never), rows(owned('generated_articles'")))

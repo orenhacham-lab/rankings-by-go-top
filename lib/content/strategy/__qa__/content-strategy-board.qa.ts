@@ -429,6 +429,29 @@ function main() {
       })())
   }
 
+  // ── J) the same topic must not show twice, and a turned-down one stays gone ──
+  console.log('\nJ) written-with-subtitle and dismissed topics')
+  {
+    const IDEA = '5 טיפים לבחירת חלונות אלומיניום לבית חדש'
+    const seed: SeedPlan = { state: 'building', topics: [IDEA, 'Another scan topic here'], keywords: [], basis: null, scannedAt: '2026-09-20T10:00:00.000Z', stalled: false }
+    const written = (title: string): StrategyData => ({
+      ideas: [], topics: [],
+      articles: [{ id: 'a1', topicId: null, title, status: 'draft', scheduledAt: null, publishedAt: null, createdAt: '2026-09-01T00:00:00Z' }],
+    })
+    const ideaTitles = (d: StrategyData, sd: SeedPlan = seed) => buildStrategyBoard({ data: d, queue: null, seed: sd }).cards.filter((c) => c.column === 'ideas').map((c) => c.title)
+    check('J1: a scan idea is hidden when an article has the same title plus a subtitle',
+      !ideaTitles(written(IDEA + ': מדריך מקיף לתכנון נכון')).includes(IDEA))
+    check('J1-MUT: with a different head the idea stays', ideaTitles(written('6 טיפים לבחירת חלונות אלומיניום לבית חדש: מדריך מקיף')).includes(IDEA))
+    check('J2: a topic whose head is too short to mean anything is not matched (no false merge)',
+      ideaTitles(written('חלונות: מדריך מקיף'), { ...seed, topics: ['חלונות'] }).includes('חלונות'))
+    check('J3: other scan topics are untouched (quantity unchanged)', ideaTitles(written(IDEA + ': מדריך')).includes('Another scan topic here'))
+    const dismissed = { ...written('unrelated article'), dismissed: [IDEA] }
+    check('J4: a dismissed scan topic is not shown', !ideaTitles(dismissed).includes(IDEA))
+    check('J4-MUT: without the dismissed list it is shown', ideaTitles(written('unrelated article')).includes(IDEA))
+    check('J5: a dismissed stored idea title also hides the same scan topic, case and punctuation aside',
+      !ideaTitles({ ...dismissed, dismissed: [IDEA.toUpperCase() + '!'] }).includes(IDEA))
+  }
+
   console.log(`\n${pass} passed, ${fail} failed`)
   if (fail > 0) process.exit(1)
 }
