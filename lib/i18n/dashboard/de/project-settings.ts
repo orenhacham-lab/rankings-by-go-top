@@ -249,7 +249,7 @@ export const projectSettingsDe: DeepPartial<DashboardDictionary> = {
       readOnly: 'Diese Einstellungen sind in diesem Konto noch nicht änderbar. Bis dahin werden die Artikel wie heute erstellt: minimale Gestaltung und ein Eröffnungsbild.',
       loadFailed: 'Die Gestaltungseinstellungen konnten nicht geladen werden. Versuchen Sie es in einem Augenblick erneut.',
       retry: 'Erneut versuchen',
-      wixNote: 'Bei Wix wird der Artikel mit der minimalen Gestaltung im Wix-Editor veröffentlicht. Der Stil und die Anzahl der Bilder gelten auch dort.',
+      wixNote: 'Bei Wix wird die formatierte Gestaltung in einer leichten Version veröffentlicht: die Kurzfassung als hervorgehobenes Zitat, die Kernpunkte als Liste und Überschriften in der Markenfarbe. FAQ-Karten, umrahmte Tabellen und der Handlungsaufruf sind nicht enthalten. Der Stil und die Anzahl der Bilder gelten auch dort.',
       colors: {
         label: 'Markenfarben',
         hint: 'Die erste Farbe überwiegt: Überschriften, Kästen und Handlungsaufruf. Die zweite, wenn vorhanden, hebt die Kernaussagen hervor.',

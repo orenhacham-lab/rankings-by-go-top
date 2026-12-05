@@ -2965,7 +2965,7 @@ export const dashboardEs: DeepPartial<DashboardDictionary> = {
       readOnly: 'Estos ajustes todavía no están abiertos a edición en tu cuenta. Hasta entonces, los artículos se crean como hasta ahora: diseño mínimo y una imagen de apertura.',
       loadFailed: 'No hemos podido cargar los ajustes de diseño. Vuelve a intentarlo en un momento.',
       retry: 'Volver a intentarlo',
-      wixNote: 'En Wix el artículo se publica con el diseño mínimo, dentro del editor de Wix. El estilo y el número de imágenes también se aplican ahí.',
+      wixNote: 'En Wix el diseño con formato se publica en una versión ligera: el resumen como cita destacada, los puntos clave como lista y los títulos en el color de la marca. No incluye las tarjetas de preguntas frecuentes, las tablas enmarcadas ni la llamada a la acción. El estilo y el número de imágenes también se aplican ahí.',
       colors: {
         label: 'Colores de marca',
         hint: 'El primer color manda: títulos, marcos y la llamada a la acción. El segundo, si lo hay, resalta las ideas clave.',

@@ -250,7 +250,7 @@ export const projectSettingsNl: DeepPartial<DashboardDictionary> = {
       readOnly: 'Deze instellingen zijn in dit account nog niet te wijzigen. Tot dan worden de artikelen gemaakt zoals vandaag: minimale vormgeving en één openingsafbeelding.',
       loadFailed: 'De instellingen voor de vormgeving konden niet worden geladen. Probeer het over een ogenblik opnieuw.',
       retry: 'Opnieuw proberen',
-      wixNote: 'Bij Wix wordt het artikel met de minimale vormgeving in de Wix-editor gepubliceerd. De stijl en het aantal afbeeldingen gelden daar ook.',
+      wixNote: 'Bij Wix wordt de opgemaakte vormgeving in een lichte versie gepubliceerd: de samenvatting als uitgelicht citaat, de kernpunten als lijst en koppen in de merkkleur. FAQ-kaarten, omlijste tabellen en de call-to-action zijn niet inbegrepen. De stijl en het aantal afbeeldingen gelden daar ook.',
       colors: {
         label: 'Merkkleuren',
         hint: 'De eerste kleur voert de boventoon: koppen, blokken en de call-to-action. De tweede, als die er is, licht de kernpunten uit.',

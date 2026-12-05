@@ -248,7 +248,7 @@ export const projectSettingsIt: DeepPartial<DashboardDictionary> = {
       readOnly: 'Queste impostazioni non sono ancora modificabili su questo account. Fino ad allora gli articoli vengono creati come oggi: grafica minimale e un’immagine di apertura.',
       loadFailed: 'Impossibile caricare le impostazioni di grafica. Conviene riprovare tra un istante.',
       retry: 'Riprovare',
-      wixNote: 'Su Wix l’articolo viene pubblicato con la grafica minimale, nell’editor di Wix. Lo stile e il numero di immagini si applicano anche lì.',
+      wixNote: 'Su Wix il design formattato viene pubblicato in una versione leggera: il riassunto come citazione evidenziata, i punti chiave come elenco e i titoli nel colore del brand. Le schede delle domande frequenti, le tabelle incorniciate e la call to action non sono incluse. Lo stile e il numero di immagini si applicano anche lì.',
       colors: {
         label: 'Colori del marchio',
         hint: 'Il primo colore domina: titoli, riquadri e invito all’azione. Il secondo, se presente, mette in evidenza le idee chiave.',
