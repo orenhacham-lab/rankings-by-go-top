@@ -123,6 +123,7 @@ import { resyncPublishedArticle } from '@/lib/content/auto-internal-links/resync
 import { startCpuJob } from '@/lib/observability/cpu-measure'
 import { runIsolatedBlogCoverRepair } from '@/lib/blog/auto/cover-repair-isolated'
 import { runIsolatedBlogWeeklyReview } from '@/lib/blog/auto/weekly-review-isolated'
+import { runIsolatedLearning } from '@/lib/learning/isolated'
 
 // Generation can take a while; request a generous budget (platform clamps to the
 // plan's max — e.g. 60s on Hobby, up to 300s on Pro).
@@ -296,6 +297,10 @@ async function handle(request: Request): Promise<Response> {
     // no article, plan row or redirect is touched (lib/blog/auto/weekly-review-isolated.ts).
     // Production only, isolated: it never throws.
     await runIsolatedBlogWeeklyReview(undefined, { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
+    // Right after it, and off unless LEARNING_RECORD_ENABLED is "true": the weekly MEASUREMENT of actions
+    // already recorded (lib/learning). It compares stored Search Console snapshots, writes only the two
+    // learning tables, calls no AI and touches no website. Isolated: it never throws.
+    await runIsolatedLearning({ startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
     // Last of all, and off unless REMINDER_EMAILS_ENABLED is "true": the reminder email for
     // articles waiting for approval (lib/reminders). Isolated; it never throws or rejects.
     await runIsolatedReminders()
