@@ -38,10 +38,10 @@
  * (07:00–08:59, the Vercel cron's 07:00 run and cron-job.org's quarter hours), and
  * outside it returns at once without a read or a line. No new cron schedule.
  *
- * ALONGSIDE ALL OF IT, THE COMPANY BLOG'S DAILY ARTICLE (lib/blog/auto/daily-window.ts):
- * one language per run, at most one article a language a day, Production only and only in
- * the UTC window 04:00-06:59, because Vercel's scheduler did not deliver the blog's own
- * three daily jobs while this cron fires every fifteen minutes. Isolated the same way.
+ * THE COMPANY BLOG IS NOT WRITTEN HERE (Oren, 6 Dec 2026). Its articles, covers and
+ * figures are written outside Vercel and imported as drafts (scripts/blog-stock); the
+ * blog window, the blog-only pass and the Gemini cover repair no longer ride this cron.
+ * Customer-project articles are untouched.
  *
  * ALONGSIDE ALL OF IT, THE ARTICLE BATCH LANE (lib/content/batch): the first draft
  * of an upcoming queued article, ordered from Gemini's Batch API at half the
@@ -80,14 +80,6 @@
  * is forbidden to call Google — so the queue is drained here, every fifteen minutes, instead of
  * once a day at 07:30 UTC. The daily entry stays as a second chance at the same idempotent pass.
  *
- * ALONGSIDE ALL OF IT, THE BLOG COVERS PUBLISHED BEFORE ANYONE LOOKED AT THEM
- * (lib/blog/auto/cover-repair.ts): the image review runs when a cover is MADE, so
- * the articles published before 17 November 2026 still carry whatever came back —
- * the mirrored laptop and the two right hands Oren reported are among them. This
- * pass reviews the covers already live and replaces the faulty ones, a few an
- * hour, at most one replacement per article ever. Production only, isolated the
- * same way; it ends by itself once every cover has been looked at.
- *
  * LAST OF ALL, THE REMINDER EMAIL. After the top-up, the "articles are waiting for your OK" reminder
  * (lib/reminders): OFF unless REMINDER_EMAILS_ENABLED is exactly "true", and then only at
  * 09:00 Asia/Jerusalem, Sunday to Thursday. Isolated the same way: it cannot change, delay
@@ -112,8 +104,6 @@ import { claimAutomationPass, isUngatedScheduler } from '@/lib/content/automatio
 import { runIsolatedShopifySeoBackfill } from '@/lib/shopify/seo-backfill-isolated'
 import { runIsolatedSeoBackfillSample } from '@/lib/content/seo-backfill-isolated'
 import { runMapUpkeep, liveEnsure } from '@/lib/content/existing-content/map-upkeep'
-import { runBlogDailyWindow, startIsolatedBlogWindow } from '@/lib/blog/auto/daily-window'
-import { claimBlogOnlyPass, startBlogOnlyWindow } from '@/lib/blog/auto/blog-pass'
 import { runIsolatedGbpDue } from '@/lib/gbp/due-isolated'
 import { runIsolatedMetaDue } from '@/lib/meta-posts/due-isolated'
 import { runIsolatedArticleBatch } from '@/lib/content/batch/isolated'
@@ -121,7 +111,6 @@ import { runIsolatedInlineImageBatch } from '@/lib/content/image-batch/isolated'
 import { runLinkHeal, startIsolatedLinkHeal } from '@/lib/content/auto-internal-links/heal'
 import { resyncPublishedArticle } from '@/lib/content/auto-internal-links/resync'
 import { startCpuJob } from '@/lib/observability/cpu-measure'
-import { runIsolatedBlogCoverRepair } from '@/lib/blog/auto/cover-repair-isolated'
 import { runIsolatedBlogWeeklyReview } from '@/lib/blog/auto/weekly-review-isolated'
 import { runIsolatedLearning } from '@/lib/learning/isolated'
 
@@ -157,12 +146,8 @@ async function handle(request: Request): Promise<Response> {
   if (!isUngatedScheduler(request)) {
     const claim = await claimAutomationPass(createAdminClient(), {})
     if (!claim.granted) {
-      // The blog has a gate of its own (lib/blog/auto/blog-pass.ts): a call this gate
-      // refuses may still write an article, WITHOUT the pool walk.
-      const blogPass = await claimBlogOnlyPass(createAdminClient())
-      if (blogPass) startBlogOnlyWindow({ startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
-      console.log('[automation-cron] pass skipped', { reason: claim.reason, sinceLastMs: claim.sinceLastMs, blogPass })
-      return Response.json({ ok: true, skipped: claim.reason, blogPass, startedAt }, { status: 202 })
+      console.log('[automation-cron] pass skipped', { reason: claim.reason, sinceLastMs: claim.sinceLastMs })
+      return Response.json({ ok: true, skipped: claim.reason, startedAt }, { status: 202 })
     }
   }
 
@@ -175,15 +160,9 @@ async function handle(request: Request): Promise<Response> {
     // It touches no table the runner writes, never throws, and its 40s margin is left for
     // the emails below.
     const mapUpkeep = runMapUpkeep(createAdminClient(), { deadlineAt: Date.parse(startedAt) + maxDuration * 1000 - 40_000, ensure: liveEnsure })
-    // The company blog's own daily article, ALONGSIDE the runner for the same reason:
-    // a content run that publishes takes 150-270s, and Vercel's scheduler did not
-    // deliver the blog's own three daily jobs (lib/blog/auto/daily-window.ts). One
-    // language per run, at most one article a language a day, Production only and
-    // only in its morning UTC window. Isolated below; it never throws.
-    const blogWindow = startIsolatedBlogWindow(
-      (deadlineAt) => runBlogDailyWindow(createAdminClient(), { env: process.env, deadlineAt }),
-      { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 },
-    )
+    // The company blog is NOT written here any more (Oren, 6 Dec 2026): its articles are
+    // written by hand outside Vercel and imported (scripts/blog-stock). This cron writes
+    // only customer-project articles.
     try {
       const summary = await runAutomation(createAdminClient(), {})
       console.log('[automation-cron] run complete', { startedAt, poolsChecked: summary.poolsChecked, published: summary.published, generated: summary.generated, staleRecovered: summary.staleRecovered, failures: summary.failures, durationMs: summary.durationMs })
@@ -204,10 +183,8 @@ async function handle(request: Request): Promise<Response> {
       (deadlineAt) => runTopicTopUp(createAdminClient(), { env: process.env, deadlineAt }),
       { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 },
     )
-    // The site-mapping pass and the blog article started next to the runner (above) are
-    // awaited here, before the emails.
+    // The site-mapping pass started next to the runner (above) is awaited here, before the emails.
     await mapUpkeep
-    await blogWindow
     // Then the Business Profile post queue (lib/gbp/due-isolated.ts): an article that
     // published queued its automatic post with the time set to now, and only the single
     // daily /api/gbp/cron pass sent it, so a post queued at midday waited until the next
@@ -268,13 +245,6 @@ async function handle(request: Request): Promise<Response> {
     // look like a crawl, and the address only ever comes from the business's own public
     // pages. Production only, isolated: it never throws.
     await runIsolatedProspectTopUp()
-    // Then the published blog covers (lib/blog/auto/cover-repair.ts): the review
-    // guards covers as they are MADE, so everything published before 17 Nov 2026
-    // still carries whatever the image model returned. This pass looks at those
-    // covers and replaces the faulty ones — a few an hour, one replacement per
-    // article ever, and never leaving an article without a cover. It ends by
-    // itself. Production only, isolated: it never throws.
-    await runIsolatedBlogCoverRepair(undefined, { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
     // Then the search-engine listing of articles already on merchants' Shopify
     // blogs that never got one: every Shopify publish before 21 Nov 2026 sent no
     // SEO field at all (lib/shopify/seo-backfill.ts). Ten articles a pass, each

@@ -645,10 +645,10 @@ async function main() {
     vercel.crons.some((c) => c.path === '/api/content/automation/cron'))
   const windowSrc = stripComments(read('lib/blog/auto/daily-window.ts'))
   const automationRouteSrc = stripComments(read('app/api/content/automation/cron/route.ts'))
-  check('G5c: the content cron starts the blog article, isolated, and waits for it',
-    /startIsolatedBlogWindow\(/.test(automationRouteSrc)
-    && /runBlogDailyWindow\(createAdminClient\(\), \{ env: process\.env, deadlineAt \}\)/.test(automationRouteSrc)
-    && /await blogWindow/.test(automationRouteSrc))
+  // 6 Dec 2026 (Oren): the company blog is hand-written outside Vercel. The content
+  // cron must not write it, and must not reach Gemini for it.
+  check('G5c: the content cron no longer starts the blog article',
+    !/startIsolatedBlogWindow|runBlogDailyWindow|claimBlogOnlyPass|startBlogOnlyWindow|runIsolatedBlogCoverRepair/.test(automationRouteSrc))
   check('G5d: the morning run writes one language at a time (a second only with time to spare, pace.qa.ts B1/B2)',
     /runBlogAutoPublish\(admin, \{ locale, deadlineAt: options\.deadlineAt \}, options\.deps\)/.test(windowSrc) && !/runBlogAutoPublishAllLocales/.test(windowSrc))
   check('G5e: it is off unless the switch is on, Production only, and inside its window',

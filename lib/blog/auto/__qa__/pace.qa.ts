@@ -135,14 +135,13 @@ async function main() {
     check('C3: outside the window, in a preview, or switched off: no pass and no database write', !outside && !preview && !off && row.last_started_at.startsWith('1970'), { outside, preview, off, row })
   }
   {
+    // 6 Dec 2026 (Oren): the blog no longer rides the content cron at all.
     const route = strip(readFileSync('app/api/content/automation/cron/route.ts', 'utf8'))
+    check('C4: the route never asks for a blog-only pass', !/claimBlogOnlyPass|startBlogOnlyWindow/.test(route))
     const refusedAt = route.indexOf('!claim.granted')
-    const blogAt = route.indexOf('claimBlogOnlyPass(', refusedAt)
-    const returnAt = route.indexOf('return Response.json', blogAt)
-    const walkAt = route.indexOf('runAutomation(createAdminClient()')
-    check('C4: the route asks for a blog-only pass inside the refused branch, before it returns', refusedAt > 0 && blogAt > refusedAt && returnAt > blogAt && returnAt < walkAt, { refusedAt, blogAt, returnAt, walkAt })
+    const returnAt = route.indexOf('return Response.json', refusedAt)
     const between = route.slice(refusedAt, returnAt)
-    check('C5: a refused call never walks the pools or sends emails', !/runAutomation|runIsolated|runMapUpkeep|startIsolatedSeedResume|startIsolatedTopUp/.test(between), between.slice(0, 200))
+    check('C5: a refused call never walks the pools or sends emails', refusedAt > 0 && !/runAutomation|runIsolated|runMapUpkeep|startIsolatedSeedResume|startIsolatedTopUp/.test(between), between.slice(0, 200))
     check('C6: and answers without the word that belongs to the full pass', !/accepted/.test(between))
   }
 

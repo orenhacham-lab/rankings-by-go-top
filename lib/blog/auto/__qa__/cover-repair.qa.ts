@@ -230,13 +230,11 @@ async function main() {
     check('and a failure inside it never reaches the cron', threw.status === 'error', threw)
   }
 
-  console.log('7) the cron calls it, last and isolated')
+  console.log('7) the cron no longer calls it (6 Dec 2026: no Gemini for the company blog)')
   {
     const route = readFileSync('app/api/content/automation/cron/route.ts', 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
-    check('the route awaits the passenger', /await runIsolatedBlogCoverRepair\(/.test(route))
-    check('and imports it from its own file',
-      /import \{ runIsolatedBlogCoverRepair \} from '@\/lib\/blog\/auto\/cover-repair-isolated'/.test(route))
+    check('the route does not run the cover repair', !/runIsolatedBlogCoverRepair/.test(route))
   }
 
   // MUTATION CONTROLS, run by hand:
