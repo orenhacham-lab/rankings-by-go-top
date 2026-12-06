@@ -43,7 +43,7 @@ function funnel(s, rtl) {
 }
 
 // 2. The structure of an article that converts: five blocks, the last one a link to the service page.
-function structure(s, rtl) {
+function structure(s) {
   const blocks = s.blocks.map((b, i) => `
    <div style="display:flex;gap:22px;align-items:center">
      <div class="b" style="flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:24px;color:#fff;background:${i === s.blocks.length - 1 ? '#f0b03f' : '#0086f5'}">${i + 1}</div>

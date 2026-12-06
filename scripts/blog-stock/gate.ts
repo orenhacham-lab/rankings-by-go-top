@@ -11,7 +11,6 @@ import { extractFaqSchema } from '../../lib/articles/server'
 const dir = process.argv[2]
 const a = JSON.parse(readFileSync(`${dir}/meta.json`, 'utf8'))
 a.html = readFileSync(`${dir}/body.html`, 'utf8').replace(/\n/g, '')
-const file = `${dir}/final.json`
 const q = runQualityGate({ title: a.title, content_html: a.html, slug: a.slug })
 const t = checkTruthLimits({ title: a.title, metaDescription: a.metaDescription, html: a.html })
 const linked = withBodyLinks(a.html, { locale: a.locale, internalTargets: [] })

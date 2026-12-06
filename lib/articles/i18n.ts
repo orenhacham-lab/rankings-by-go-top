@@ -57,6 +57,8 @@ export interface ArticlesCopy {
     }
     cta: {
       title: string
+      /** One sentence on what the product is, for a reader who arrived from search. */
+      pitch: string
       body: string
       primary: string
       secondary: string
@@ -107,6 +109,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'רוצים לראות את זה על האתר שלכם?',
+        pitch: 'Go Top SEO היא מערכת קידום לבעלי עסקים: היא עוקבת אחרי המיקומים שלכם בגוגל, בודקת אם ChatGPT, Gemini ו-Google AI מזכירים את העסק, מוצאת תיקונים טכניים באתר, וכותבת ומפרסמת מאמרים ישירות לאתר.',
         body: 'שבעה ימי ניסיון חינם, בלי כרטיס אשראי: חיבור האתר, מחקר מילות מפתח, בדיקת נראות ב-AI, ומאמר ראשון שנכתב ומתפרסם.',
         primary: 'התחילו 7 ימי ניסיון בחינם',
         secondary: 'או הריצו בדיקה חינמית לאתר',
@@ -160,6 +163,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'Want to see this on your own site?',
+        pitch: 'Go Top SEO is an SEO system for business owners: it tracks your Google rankings, checks whether ChatGPT, Gemini and Google AI mention your business, finds technical fixes on your site, and writes and publishes articles straight to it.',
         body: 'Seven days free, no card: connect the site, get the keyword research, run the AI visibility check, and have the first article written and published.',
         primary: 'Start a 7-day free trial',
         secondary: 'Or run a free check on your site',
@@ -213,6 +217,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: '¿Quieres verlo en tu propia web?',
+        pitch: 'Go Top SEO es un sistema de SEO para dueños de negocios: sigue tus posiciones en Google, comprueba si ChatGPT, Gemini y Google AI mencionan tu negocio, encuentra correcciones técnicas en tu web y escribe y publica artículos directamente en ella.',
         body: 'Siete días gratis, sin tarjeta: conecta la web, recibe la investigación de palabras clave, haz la comprobación de visibilidad en IA y publica el primer artículo.',
         primary: 'Empieza 7 días gratis',
         secondary: 'O haz una comprobación gratuita de tu web',
@@ -266,6 +271,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'Quer ver isso no seu próprio site?',
+        pitch: 'O Go Top SEO é um sistema de SEO para donos de negócios: acompanha suas posições no Google, verifica se o ChatGPT, o Gemini e o Google AI mencionam seu negócio, encontra correções técnicas no site e escreve e publica artigos diretamente nele.',
         body: 'Sete dias grátis, sem cartão: conecte o site, receba a pesquisa de palavras-chave, rode a verificação de visibilidade em IA e publique o primeiro artigo.',
         primary: 'Comece 7 dias grátis',
         secondary: 'Ou rode uma verificação gratuita do seu site',
@@ -319,6 +325,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'Vous voulez voir cela sur votre propre site ?',
+        pitch: 'Go Top SEO est un système de référencement pour les entreprises : il suit vos positions sur Google, vérifie si ChatGPT, Gemini et Google AI mentionnent votre entreprise, trouve les corrections techniques de votre site, et rédige et publie des articles directement dessus.',
         body: 'Sept jours gratuits, sans carte bancaire : connectez le site, recevez la recherche de mots-clés, lancez la vérification de visibilité dans les IA, et faites écrire et publier le premier article.',
         primary: 'Commencez 7 jours gratuits',
         secondary: 'Ou lancez une vérification gratuite de votre site',
@@ -372,6 +379,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'Desidera vedere tutto questo sul proprio sito?',
+        pitch: 'Go Top SEO è un sistema SEO per chi ha un\'attività: monitora le posizioni su Google, verifica se ChatGPT, Gemini e Google AI citano la sua attività, individua le correzioni tecniche del sito e scrive e pubblica articoli direttamente sul sito.',
         body: 'Sette giorni gratuiti, senza carta di credito: basta collegare il sito, ricevere la ricerca delle parole chiave, avviare il controllo di visibilità nelle IA e far scrivere e pubblicare il primo articolo.',
         primary: 'Inizia 7 giorni gratuiti',
         secondary: 'Oppure avvii un controllo gratuito del proprio sito',
@@ -429,6 +437,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'これをご自身のサイトで試してみませんか',
+        pitch: 'Go Top SEOは事業者向けのSEOシステムです。Googleでの検索順位を追跡し、ChatGPT・Gemini・Google AIがあなたの事業に言及しているかを確認し、サイトの技術的な修正点を見つけ、記事を作成してサイトに直接公開します。',
         body: '7日間無料、クレジットカードは不要です。サイトを登録すると、キーワード調査が届き、AIでの可視性チェックが始まり、最初の記事が自動で作成・公開されます。',
         primary: '7日間の無料トライアルを始める',
         secondary: 'まずはサイトの無料チェックから',
@@ -482,6 +491,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'Möchten Sie das auf Ihrer eigenen Website sehen?',
+        pitch: 'Go Top SEO ist ein SEO-System für Unternehmer: Es verfolgt Ihre Google-Positionen, prüft, ob ChatGPT, Gemini und Google AI Ihr Unternehmen erwähnen, findet technische Korrekturen auf Ihrer Website und schreibt und veröffentlicht Artikel direkt dort.',
         body: '7 Tage kostenlos, ohne Kreditkarte. Sobald Sie Ihre Website hinterlegen, erhalten Sie eine Keyword-Recherche, die Prüfung der Sichtbarkeit in KI-Antworten beginnt, und der erste Artikel wird automatisch geschrieben und veröffentlicht.',
         primary: '7 Tage kostenlos testen',
         secondary: 'Mit der kostenlosen Website-Analyse beginnen',
@@ -535,6 +545,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'Chcą Państwo zobaczyć to na własnej witrynie?',
+        pitch: 'Go Top SEO to system SEO dla właścicieli firm: śledzi pozycje w Google, sprawdza, czy ChatGPT, Gemini i Google AI wspominają o Państwa firmie, znajduje poprawki techniczne na stronie oraz pisze i publikuje artykuły bezpośrednio na niej.',
         body: '7 dni bezpłatnie, bez karty kredytowej. Po podaniu adresu witryny otrzymają Państwo analizę słów kluczowych, rozpocznie się sprawdzanie widoczności w odpowiedziach AI, a pierwszy artykuł zostanie napisany i opublikowany automatycznie.',
         primary: 'Wypróbuj 7 dni bezpłatnie',
         secondary: 'Zacznij od bezpłatnej analizy witryny',
@@ -588,6 +599,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: 'Wilt u dit op uw eigen website zien?',
+        pitch: 'Go Top SEO is een SEO-systeem voor ondernemers: het volgt uw posities in Google, controleert of ChatGPT, Gemini en Google AI uw bedrijf noemen, vindt technische verbeteringen op uw website en schrijft en publiceert artikelen er rechtstreeks op.',
         body: '7 dagen gratis, zonder creditcard. Zodra u uw website invult, krijgt u een zoekwoordenonderzoek, begint de controle van de zichtbaarheid in AI-antwoorden, en wordt het eerste artikel automatisch geschreven en gepubliceerd.',
         primary: '7 dagen gratis uitproberen',
         secondary: 'Met de gratis website-analyse beginnen',
@@ -641,6 +653,7 @@ export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {
       },
       cta: {
         title: '직접 운영하시는 사이트에서 확인해 보시겠습니까?',
+        pitch: 'Go Top SEO는 사업자를 위한 SEO 시스템입니다. Google 순위를 추적하고, ChatGPT·Gemini·Google AI가 귀하의 사업을 언급하는지 확인하며, 사이트의 기술적 개선점을 찾고, 글을 작성해 사이트에 바로 게시합니다.',
         body: '신용카드 없이 7일 무료입니다. 사이트 주소를 입력하시면 키워드 분석이 제공되고, AI 답변 가시성 측정이 시작되며, 첫 번째 아티클이 자동으로 작성되어 게시됩니다.',
         primary: '7일 무료로 사용해 보기',
         secondary: '무료 사이트 분석으로 시작하기',
