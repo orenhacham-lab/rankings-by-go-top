@@ -32,7 +32,8 @@ export function ArticleCta({ locale, signedIn }: { locale: PublicLocale; signedI
           Go Top SEO
         </span>
         <p className="text-title font-bold tracking-tight text-contrast-ink text-balance">{copy.title}</p>
-        <p className="mt-3 text-section font-normal text-contrast-ink/75 text-pretty">{copy.body}</p>
+        <p className="mt-3 text-section font-normal text-contrast-ink/90 text-pretty">{copy.pitch}</p>
+        <p className="mt-3 text-copy font-normal text-contrast-ink/70 text-pretty">{copy.body}</p>
 
         <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
           <ButtonLink href={signedIn ? '/dashboard' : authHref('signup', locale)} size="lg">
@@ -68,6 +69,7 @@ export function ArticleCtaInline({ locale, signedIn }: { locale: PublicLocale; s
     <aside className="my-10 flex flex-col gap-4 rounded-card border border-line border-s-4 border-s-action bg-action-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="min-w-0">
         <p className="text-section font-bold tracking-tight text-ink text-balance">{copy.title}</p>
+        <p className="mt-1.5 text-caption text-body text-pretty">{copy.pitch}</p>
         <a
           href={checkHref}
           className="mt-1 inline-block rounded-control text-caption font-semibold text-body underline-offset-4 hover:text-action hover:underline"
