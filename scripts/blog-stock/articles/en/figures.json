@@ -1,0 +1,8 @@
+{"slug":"seo-for-small-business-step-by-step","locale":"en","figures":[
+ {"type":"funnel","name":"keyword-funnel-en","title":"Broad keyword vs. specific keyword","tag":"Example","competition":"Competition","intent":"Buying intent","note":"The more specific the phrase, the easier it is to win, and the closer the searcher is to a decision.",
+  "rows":[{"level":"Broad","phrase":"plumber","comp":5,"intent":2},{"level":"Mid","phrase":"plumber in Austin","comp":3,"intent":3.5},{"level":"Specific","phrase":"fix leaking pipe under kitchen sink Austin","comp":1.2,"intent":5}]},
+ {"type":"structure","name":"content-plan-en","title":"How an article that brings customers is built","tag":"Template",
+  "blocks":[["The customer's question as the headline","in the words they search with"],["A direct answer first","no warm-up about your company"],["Details, examples, differences","what only someone who does the work knows"],["FAQs","real questions from calls and People also ask"],["Link to the service page","where a reader becomes a lead"]]},
+ {"type":"loop","name":"monthly-loop-en","title":"The monthly measurement routine","tag":"Once a month","center":"Month",
+  "steps":[["Measure","rankings, impressions and AI mentions"],["Choose","keywords sitting on page two"],["Improve","content, title and an internal link"],["Wait, then measure","no new changes before the next check"]]}
+]}
