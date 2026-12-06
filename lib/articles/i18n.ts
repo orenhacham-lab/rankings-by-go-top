@@ -73,8 +73,43 @@ export function articlesIndexHref(locale: PublicLocale): string {
   return locale === 'he' ? '/articles' : `/${locale}/articles`
 }
 
+/**
+ * Articles written to recruit affiliates live in the same `articles` table as
+ * the blog, told apart by this slug prefix: no column, no migration. A row whose
+ * slug starts with it is served at /<locale>/affiliates/<rest> and nowhere under
+ * /articles, so the blog index, the blog URLs and these never compete.
+ */
+export const AFFILIATE_ARTICLE_PREFIX = 'aff-'
+
+export function isAffiliateArticleSlug(slug: string): boolean {
+  return slug.startsWith(AFFILIATE_ARTICLE_PREFIX)
+}
+
+export function affiliatesHubHref(locale: PublicLocale): string {
+  return locale === 'he' ? '/affiliates' : `/${locale}/affiliates`
+}
+
+/** The public URL of an article, from its database slug. */
 export function articleHref(locale: PublicLocale, slug: string): string {
+  if (isAffiliateArticleSlug(slug)) {
+    return `${affiliatesHubHref(locale)}/${slug.slice(AFFILIATE_ARTICLE_PREFIX.length)}`
+  }
   return `${articlesIndexHref(locale)}/${slug}`
+}
+
+/** Breadcrumb label of the affiliate hub, per language. */
+export const AFFILIATES_BREADCRUMB: Record<PublicLocale, string> = {
+  he: 'תוכנית השותפים',
+  en: 'Affiliate program',
+  es: 'Programa de afiliados',
+  'pt-BR': 'Programa de afiliados',
+  fr: "Programme d'affiliation",
+  it: 'Programma di affiliazione',
+  ja: 'アフィリエイトプログラム',
+  de: 'Partnerprogramm',
+  nl: 'Partnerprogramma',
+  pl: 'Program partnerski',
+  ko: '제휴 프로그램',
 }
 
 export const ARTICLES_COPY: Record<PublicLocale, ArticlesCopy> = {

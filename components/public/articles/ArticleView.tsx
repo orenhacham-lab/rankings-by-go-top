@@ -10,9 +10,10 @@ import { CONTAINER } from '@/components/public/marketing'
 import { ArticlesPromo } from '@/components/public/ArticlesPromo'
 import { ArticlePlans } from '@/components/public/articles/ArticlePlans'
 import { ArticleCta, ArticleCtaInline } from '@/components/public/articles/ArticleCta'
+import { AffiliateArticleCta, AffiliateArticleCtaInline } from '@/components/public/articles/AffiliateArticleCta'
 import { ArticleAuthorBox } from '@/components/public/articles/ArticleAuthorBox'
 import { sanitizePublicArticleHtml } from '@/lib/content/public-article-html'
-import { ARTICLES_COPY, articlesIndexHref } from '@/lib/articles/i18n'
+import { AFFILIATE_ARTICLE_PREFIX, AFFILIATES_BREADCRUMB, ARTICLES_COPY, affiliatesHubHref, articlesIndexHref, isAffiliateArticleSlug } from '@/lib/articles/i18n'
 import { authorDisplayName, authorInitial } from '@/lib/articles/authors'
 import { getPublicArticle } from '@/lib/articles/server'
 import { withHeadingIds } from '@/lib/articles/headings'
@@ -54,10 +55,29 @@ import { INTL_LOCALE, localeHomeHref, type PublicLocale } from '@/lib/i18n/local
  * would render Hebrew copy inside the English shell, and two languages could
  * never reuse a slug.
  */
-export async function ArticleView({ locale, slug }: { locale: PublicLocale; slug: string }) {
+export async function ArticleView({
+  locale,
+  slug,
+  section = 'blog',
+}: {
+  locale: PublicLocale
+  /** The slug as it appears in the URL. */
+  slug: string
+  /**
+   * 'affiliates': served at /<locale>/affiliates/<slug>, read from the row whose
+   * slug carries AFFILIATE_ARTICLE_PREFIX, with calls to action that lead to the
+   * partner application. 'blog' never serves such a row, so one article cannot
+   * answer at two addresses.
+   */
+  section?: 'blog' | 'affiliates'
+}) {
+  const affiliate = section === 'affiliates'
   const copy = ARTICLES_COPY[locale]
-  const indexHref = articlesIndexHref(locale)
-  const article = await getPublicArticle(slug, locale)
+  const indexHref = affiliate ? affiliatesHubHref(locale) : articlesIndexHref(locale)
+  const indexLabel = affiliate ? AFFILIATES_BREADCRUMB[locale] : copy.index.breadcrumb
+  const article = affiliate
+    ? await getPublicArticle(`${AFFILIATE_ARTICLE_PREFIX}${slug}`, locale)
+    : isAffiliateArticleSlug(slug) ? null : await getPublicArticle(slug, locale)
 
   if (!article) {
     return (
@@ -67,7 +87,7 @@ export async function ArticleView({ locale, slug }: { locale: PublicLocale; slug
           <div className={`${CONTAINER} max-w-3xl pt-28 pb-16 lg:pt-32`}>
             <Breadcrumbs
               locale={locale}
-              items={[{ label: copy.index.breadcrumb, href: indexHref }, { label: copy.article.notFoundTitle, href: '#' }]}
+              items={[{ label: indexLabel, href: indexHref }, { label: copy.article.notFoundTitle, href: '#' }]}
             />
             <div className="mt-8 flex flex-col items-center gap-3 rounded-card border border-line bg-surface px-6 py-12 text-center shadow-card">
               <div className="mb-1 flex size-12 items-center justify-center rounded-inset bg-action-soft text-action ring-8 ring-sunk/70" aria-hidden="true">
@@ -139,7 +159,7 @@ export async function ArticleView({ locale, slug }: { locale: PublicLocale; slug
           <div className={`${CONTAINER} max-w-5xl pt-28 pb-10 lg:pt-32 lg:pb-12`}>
             <Breadcrumbs
               locale={locale}
-              items={[{ label: copy.index.breadcrumb, href: indexHref }, { label: article.title, href: '#' }]}
+              items={[{ label: indexLabel, href: indexHref }, { label: article.title, href: '#' }]}
             />
 
             <h1 className="mt-6 max-w-3xl text-display font-bold tracking-tight text-ink text-balance">
@@ -236,6 +256,11 @@ export async function ArticleView({ locale, slug }: { locale: PublicLocale; slug
                   {i === authorBoxBefore && <ArticleAuthorBox locale={locale} author={article.author} />}
                   {block.kind === 'html' ? (
                     <div className="gt-article" dangerouslySetInnerHTML={{ __html: block.html }} />
+                  ) : affiliate ? (
+                    // A partner-recruiting article sells the program, not a plan.
+                    block.widget === 'plans' ? null
+                      : block.widget === 'cta-inline' ? <AffiliateArticleCtaInline locale={locale} />
+                      : <AffiliateArticleCta locale={locale} />
                   ) : block.widget === 'plans' ? (
                     <ArticlePlans locale={locale} market={market} signedIn={signedIn} />
                   ) : block.widget === 'cta-inline' ? (
@@ -254,7 +279,7 @@ export async function ArticleView({ locale, slug }: { locale: PublicLocale; slug
               would otherwise close on two identical navy bands, one under the other. */}
           {!hasCta && (
             <div className="mt-14 sm:mt-16">
-              <ArticlesPromo copy={copy.promo} />
+              {affiliate ? <AffiliateArticleCta locale={locale} /> : <ArticlesPromo copy={copy.promo} />}
             </div>
           )}
         </div>

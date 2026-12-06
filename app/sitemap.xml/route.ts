@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { articleHref } from '@/lib/articles/i18n'
 import { LOCALE_PREFIX, enabledPublicLocales, normalizePublicLocale, publicLocaleEnabled, type PublicLocale } from '@/lib/i18n/locales'
 
 interface Article {
@@ -568,7 +569,7 @@ export async function GET() {
   const articleEntries = (articles || [])
     .filter((article: Article) => articleLocaleEnabled(article.locale))
     .map((article: Article) => ({
-      url: `${baseUrl}${LOCALE_PREFIX[normalizePublicLocale(article.locale) ?? 'he']}/articles/${article.slug}`,
+      url: `${baseUrl}${articleHref(normalizePublicLocale(article.locale) ?? 'he', article.slug)}`,
       // An edited article is dated by the edit: a crawler that has the page
       // already has no reason to come back for an unchanged lastmod, which is
       // exactly what a rewritten article needs it to do.
