@@ -28,11 +28,16 @@ import { AFFILIATE_CLUSTER, affiliateClusterPath } from '@/lib/i18n/public/affil
 import { LOCALE_PREFIX } from '@/lib/i18n/locales'
 import { whatsappHelpUrl } from '@/components/public/contact'
 import type { PublicLocale } from '@/lib/i18n/locales'
+import { createClient } from '@/lib/supabase/server'
+import { AFFILIATE_ARTICLE_PREFIX, articleHref } from '@/lib/articles/i18n'
+
+/** An article of the affiliate section, as the hub lists it. */
+export interface AffiliateArticleLink { slug: string; title: string }
 
 const WHY_ICONS = [InfinityIcon, BadgePercent, Users] as const
 const RULE_ICONS = [ShieldCheck, Megaphone, TicketPercent, Megaphone, RotateCcw, Receipt] as const
 
-export function affiliatesContent(locale: PublicLocale): FeaturePageContent {
+export function affiliatesContent(locale: PublicLocale, articles: AffiliateArticleLink[] = []): FeaturePageContent {
   const c = AFFILIATES_COPY[locale]
   // The hero's primary button scrolls to the form on this page rather than
   // opening a mail client: the form is the thing we want filled in, and a
@@ -116,6 +121,13 @@ export function affiliatesContent(locale: PublicLocale): FeaturePageContent {
                 {AFFILIATE_CLUSTER[locale].agencies.hubLabel}
               </a>
             </li>
+            {/* The section's articles (rows whose slug carries the affiliate
+                prefix): the hub is the one page that links every one of them. */}
+            {articles.map((a) => (
+              <li key={a.slug}>
+                <a className="underline" href={articleHref(locale, a.slug)}>{a.title}</a>
+              </li>
+            ))}
           </ul>
         ),
       },
@@ -125,6 +137,14 @@ export function affiliatesContent(locale: PublicLocale): FeaturePageContent {
   }
 }
 
-export default function AffiliatesPage({ locale }: { locale: PublicLocale }) {
-  return <FeaturePage locale={locale} content={affiliatesContent(locale)} />
+export default async function AffiliatesPage({ locale }: { locale: PublicLocale }) {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('articles')
+    .select('slug, title')
+    .eq('is_published', true)
+    .eq('locale', locale)
+    .like('slug', `${AFFILIATE_ARTICLE_PREFIX}%`)
+    .order('published_at', { ascending: false })
+  return <FeaturePage locale={locale} content={affiliatesContent(locale, (data ?? []) as AffiliateArticleLink[])} />
 }

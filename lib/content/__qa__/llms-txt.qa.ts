@@ -71,7 +71,9 @@ check(
   'D2: every public locale is in the order the sections are written in',
   PUBLIC_LOCALES.every((l) => new RegExp(`LOCALE_ORDER[\\s\\S]*?'${l}'`).test(source)),
 )
-check('D3: the article prefix comes from the row\'s own locale', /LOCALE_PREFIX\[locale\]/.test(source))
+// articleHref(locale, slug) builds the same prefix from the row's locale, and also
+// sends an affiliate-section row (slug prefix aff-) to /<locale>/affiliates/.
+check('D3: the article prefix comes from the row\'s own locale', /LOCALE_PREFIX\[locale\]|articleHref\(locale, article\.slug\)/.test(source))
 // D4/D5. The blockquote says which languages the product runs in. Typed out by
 // hand, that sentence lies in both directions: it names a language whose build
 // flag is still off, and it omits one the day the flag is turned on — to every

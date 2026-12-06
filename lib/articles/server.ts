@@ -13,7 +13,7 @@
 import { cache } from 'react'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import { ARTICLES_COPY, articleHref, articlesIndexHref } from '@/lib/articles/i18n'
+import { AFFILIATES_BREADCRUMB, ARTICLES_COPY, affiliatesHubHref, articleHref, articlesIndexHref, isAffiliateArticleSlug } from '@/lib/articles/i18n'
 import { localeHomeHref, LOCALE_CONFIG, type PublicLocale } from '@/lib/i18n/locales'
 import { getPublicDictionary } from '@/lib/i18n/getPublicDictionary'
 import { articleAuthor, authorDisplayName } from '@/lib/articles/authors'
@@ -231,7 +231,9 @@ export function buildArticleSchemas(article: PublicArticle | null, slug: string,
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: dict.breadcrumbs.home, item: absoluteUrl(localeHomeHref(locale)) },
-      { '@type': 'ListItem', position: 2, name: copy.index.breadcrumb, item: absoluteUrl(articlesIndexHref(locale)) },
+      isAffiliateArticleSlug(slug)
+        ? { '@type': 'ListItem', position: 2, name: AFFILIATES_BREADCRUMB[locale], item: absoluteUrl(affiliatesHubHref(locale)) }
+        : { '@type': 'ListItem', position: 2, name: copy.index.breadcrumb, item: absoluteUrl(articlesIndexHref(locale)) },
       { '@type': 'ListItem', position: 3, name: article?.title || copy.index.breadcrumb, item: articleUrl },
     ],
   }

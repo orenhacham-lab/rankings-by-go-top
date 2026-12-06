@@ -8,7 +8,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { PublicNav } from '@/components/PublicNav'
 import { PageHero, Section } from '@/components/public/marketing'
 import { ArticlesPromo } from '@/components/public/ArticlesPromo'
-import { ARTICLES_COPY, articleHref, articlesIndexHref } from '@/lib/articles/i18n'
+import { AFFILIATE_ARTICLE_PREFIX, ARTICLES_COPY, articleHref, articlesIndexHref } from '@/lib/articles/i18n'
 import { authorDisplayName } from '@/lib/articles/authors'
 import { INTL_LOCALE, type PublicLocale } from '@/lib/i18n/locales'
 import { buildArticlesIndexSchema } from '@/lib/articles/server'
@@ -46,6 +46,8 @@ export async function ArticlesIndex({ locale }: { locale: PublicLocale }) {
     .select('id, slug, title, excerpt, author, published_at, featured_image_url, featured_image_alt')
     .eq('is_published', true)
     .eq('locale', locale)
+    // The affiliate section's articles have their own index, on the program page.
+    .not('slug', 'like', `${AFFILIATE_ARTICLE_PREFIX}%`)
     .order('published_at', { ascending: false })
   // Same read-side casing repair the article page applies (lib/content/canonical-case.ts):
   // a card's title is the same string as the H1 it leads to.

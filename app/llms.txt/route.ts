@@ -26,6 +26,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server'
+import { articleHref } from '@/lib/articles/i18n'
 import {
   BLOCKING_FOLLOW_UP,
   BLOCKING_FOLLOW_UP_VERSION,
@@ -262,7 +263,7 @@ export async function GET() {
     lines.push(`## ${LOCALE_HEADING[locale]}`)
     lines.push('')
     for (const article of written) {
-      lines.push(`- [${article.title}](${BASE}${LOCALE_PREFIX[locale]}/articles/${article.slug})`)
+      lines.push(`- [${article.title}](${BASE}${articleHref(locale, article.slug)})`)
     }
     lines.push('')
   }
