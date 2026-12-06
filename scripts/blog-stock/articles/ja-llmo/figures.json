@@ -1,0 +1,8 @@
+{"slug":"llmo-taisaku","locale":"ja","figures":[
+ {"type":"structure","name":"seo-llmo-ja","title":"SEOとLLMOの関係","tag":"比較",
+  "blocks":[["SEOの目的","検索結果で上位に表示される"],["LLMOの目的","AIの回答で紹介・引用される"],["共通の土台","インデックスされた分かりやすいページ"],["LLMOで重要度が増すもの","質問への直接的な答え"],["LLMOで重要度が増すもの","他サイトでの言及"]]},
+ {"type":"funnel","name":"ai-shitsumon-ja","title":"一般的な質問と具体的な質問","tag":"例","competition":"紹介される競争","intent":"依頼の意図","note":"AIへの質問が具体的になるほど、専門性のある中小企業が紹介されやすくなります。",
+  "rows":[{"level":"一般的","phrase":"おすすめの税理士","comp":5,"intent":2},{"level":"中間","phrase":"個人事業主に強い税理士 大阪","comp":3.1,"intent":3.6},{"level":"具体的","phrase":"ネットショップの消費税申告に詳しい大阪の税理士","comp":1.2,"intent":5}]},
+ {"type":"loop","name":"ai-kakunin-ja","title":"月1回のAI露出チェック","tag":"月1回","center":"毎月",
+  "steps":[["質問する","ChatGPT・Gemini・Google AI"],["記録する","紹介された会社と情報源"],["改善する","ページと外部での言及"],["再確認する","次のサイクルで判断"]]}
+]}

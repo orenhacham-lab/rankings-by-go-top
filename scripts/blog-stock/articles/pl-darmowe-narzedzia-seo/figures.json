@@ -1,0 +1,8 @@
+{"slug":"darmowe-narzedzia-seo","locale":"pl","figures":[
+ {"type":"structure","name":"zestaw-narzedzi-pl","title":"Darmowy zestaw SEO według zadań","tag":"Mapa",
+  "blocks":[["Czy Google widzi stronę","Google Search Console"],["Czego szukają klienci","Planer słów kluczowych, Google Trends"],["Czy strona jest szybka","PageSpeed Insights"],["Czy dane strukturalne działają","test wyników z elementami rozszerzonymi"],["Co dzieje się na stronie","Google Analytics"]]},
+ {"type":"funnel","name":"darmowe-vs-platne-pl","title":"Kiedy darmowe narzędzia przestają wystarczać","tag":"Wskazówka","competition":"Ręczna praca","intent":"Potrzeba automatyzacji","note":"Im więcej fraz, podstron i wyszukiwarek śledzisz, tym więcej czasu kosztuje ręczna praca.",
+  "rows":[{"level":"Start","phrase":"kilka usług, jedna strona, kilka fraz","comp":1.4,"intent":1.6},{"level":"Rozwój","phrase":"blog, wiele podstron, kilka miast","comp":3.2,"intent":3.4},{"level":"Skala","phrase":"wiele fraz, odpowiedzi AI i stały monitoring","comp":5,"intent":5}]},
+ {"type":"loop","name":"miesieczna-rutyna-pl","title":"Miesięczna rutyna z darmowymi narzędziami","tag":"Raz w miesiącu","center":"Miesiąc",
+  "steps":[["Sprawdzić","indeksowanie i błędy w Search Console"],["Wybrać","frazy blisko pierwszej strony"],["Poprawić","treść, tytuł, link wewnętrzny"],["Odczekać i zmierzyć","bez nowych zmian przed kolejnym przeglądem"]]}
+]}

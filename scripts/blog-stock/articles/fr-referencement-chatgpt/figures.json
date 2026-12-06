@@ -1,0 +1,8 @@
+{"slug":"referencement-chatgpt","locale":"fr","figures":[
+ {"type":"funnel","name":"questions-ia-fr","title":"Question générale ou question précise","tag":"Exemple","competition":"Concurrence pour être cité","intent":"Intention d'achat","note":"Plus la question posée à l'IA est précise, plus une petite entreprise spécialisée a de chances d'être citée.",
+  "rows":[{"level":"Générale","phrase":"meilleur comptable","comp":5,"intent":2},{"level":"Moyenne","phrase":"comptable pour indépendants à Lyon","comp":3,"intent":3.6},{"level":"Précise","phrase":"comptable qui gère la TVA d'un e-commerce à Lyon","comp":1.2,"intent":5}]},
+ {"type":"structure","name":"page-citable-fr","title":"Une page que l'IA peut citer","tag":"Modèle",
+  "blocks":[["Une question claire en titre","celle que vos clients posent vraiment"],["La réponse en deux phrases","tout de suite, sans détour"],["Les détails qui prouvent","méthode, exemples, limites"],["Qui écrit et pour qui","auteur, entreprise, zone servie"],["Questions fréquentes","courtes, une réponse chacune"]]},
+ {"type":"loop","name":"suivi-ia-fr","title":"Le suivi mensuel de la visibilité IA","tag":"Une fois par mois","center":"Mois",
+  "steps":[["Interroger","ChatGPT, Gemini et Google IA"],["Noter","qui est cité et quelles sources"],["Améliorer","la page et les mentions externes"],["Revérifier","au cycle suivant, sans conclure trop vite"]]}
+]}

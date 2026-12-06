@@ -1,0 +1,8 @@
+{"slug":"aff-affiliate-link","locale":"de","figures":[
+ {"type":"structure","name":"weg-des-links-de","title":"Der Weg eines Affiliate-Links","tag":"Ablauf",
+  "blocks":[["Ihr Inhalt","Artikel, Video, Newsletter"],["Klick auf Ihren Link","die Adresse trägt Ihre Partnerkennung"],["Anmeldung beim Anbieter","die Kennung wird dem neuen Konto zugeordnet"],["Zahlung des Kunden","daraus entsteht Ihre Provision"],["Bei Abos","jede weitere Zahlung zählt erneut"]]},
+ {"type":"funnel","name":"platzierung-de","title":"Wo ein Affiliate-Link am meisten bringt","tag":"Praxis","competition":"Streuverlust","intent":"Abschlusswahrscheinlichkeit","note":"Je näher der Link an einer konkreten Entscheidung steht, desto eher wird aus dem Klick ein Kunde.",
+  "rows":[{"level":"Schwach","phrase":"Link in der Seitenleiste oder im Footer","comp":5,"intent":1.4},{"level":"Mittel","phrase":"Link in einer allgemeinen Tool-Liste","comp":3.2,"intent":3},{"level":"Stark","phrase":"Link im Praxistest, direkt nach der Erklärung","comp":1.3,"intent":5}]},
+ {"type":"loop","name":"pflege-de","title":"Affiliate-Links pflegen","tag":"Routine","center":"Links",
+  "steps":[["Prüfen","funktionieren alle Links noch"],["Auswerten","welche Seiten bringen Anmeldungen"],["Aktualisieren","Inhalte an das Produkt anpassen"],["Kennzeichnen","Hinweis bei jedem Link prüfen"]]}
+]}

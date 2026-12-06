@@ -1,0 +1,8 @@
+{"slug":"dati-strutturati-seo","locale":"it","figures":[
+ {"type":"structure","name":"tipi-schema-it","title":"Quale schema per quale pagina","tag":"Mappa",
+  "blocks":[["Home page","Organization o LocalBusiness"],["Pagina prodotto","Product con prezzo e disponibilità"],["Articolo del blog","Article con autore e data"],["Pagina con domande e risposte","FAQPage, solo se le risposte sono visibili"],["Tutte le pagine interne","BreadcrumbList"]]},
+ {"type":"funnel","name":"impatto-schema-it","title":"Dove i dati strutturati pesano di più","tag":"Esempio","competition":"Ambiguità per Google","intent":"Utilità del markup","note":"Più una pagina descrive qualcosa di concreto, più i dati strutturati aiutano a capirla e a mostrarla bene.",
+  "rows":[{"level":"Generica","phrase":"pagina chi siamo","comp":4.6,"intent":2},{"level":"Media","phrase":"pagina servizio con zona servita","comp":3,"intent":3.6},{"level":"Specifica","phrase":"scheda prodotto con prezzo e recensioni","comp":1.4,"intent":5}]},
+ {"type":"loop","name":"controllo-schema-it","title":"Il controllo mensile dei dati strutturati","tag":"Una volta al mese","center":"Mese",
+  "steps":[["Verificare","report Miglioramenti in Search Console"],["Correggere","campi mancanti o non validi"],["Allineare","markup e testo visibile"],["Rimisurare","al ciclo successivo"]]}
+]}

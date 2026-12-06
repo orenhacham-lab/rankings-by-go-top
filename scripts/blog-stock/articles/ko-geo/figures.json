@@ -1,0 +1,8 @@
+{"slug":"geo-optimization","locale":"ko","figures":[
+ {"type":"structure","name":"seo-geo-ko","title":"SEO와 GEO의 관계","tag":"비교",
+  "blocks":[["SEO의 목표","검색 결과 상위 노출"],["GEO의 목표","AI 답변에 소개되고 인용되기"],["공통 기반","색인된 명확한 페이지"],["GEO에서 더 중요한 것","질문에 대한 직접적인 답"],["GEO에서 더 중요한 것","다른 사이트에서의 언급"]]},
+ {"type":"funnel","name":"ai-jilmun-ko","title":"일반적인 질문과 구체적인 질문","tag":"예시","competition":"소개 경쟁","intent":"구매 의도","note":"AI에게 하는 질문이 구체적일수록 전문성 있는 작은 회사가 소개될 가능성이 커집니다.",
+  "rows":[{"level":"일반","phrase":"좋은 세무사 추천","comp":5,"intent":2},{"level":"중간","phrase":"프리랜서 전문 세무사 부산","comp":3.1,"intent":3.6},{"level":"구체적","phrase":"해외 직구 쇼핑몰 부가세 신고에 밝은 부산 세무사","comp":1.2,"intent":5}]},
+ {"type":"loop","name":"ai-check-ko","title":"월 1회 AI 노출 점검","tag":"월 1회","center":"매월",
+  "steps":[["질문하기","ChatGPT, Gemini, 구글 AI"],["기록하기","소개된 회사와 출처"],["개선하기","페이지와 외부 언급"],["다시 확인하기","다음 주기에 판단"]]}
+]}

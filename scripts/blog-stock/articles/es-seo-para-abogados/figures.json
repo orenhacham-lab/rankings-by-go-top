@@ -1,0 +1,8 @@
+{"slug":"seo-para-abogados","locale":"es","figures":[
+ {"type":"funnel","name":"embudo-palabras-abogados-es","title":"Palabra amplia frente a búsqueda concreta","tag":"Ejemplo","competition":"Competencia","intent":"Intención de contratar","note":"Cuanto más concreta es la búsqueda, más fácil es aparecer y más cerca está la persona de llamar.",
+  "rows":[{"level":"Amplia","phrase":"abogado","comp":5,"intent":1.8},{"level":"Media","phrase":"abogado laboralista Valencia","comp":3.2,"intent":3.6},{"level":"Concreta","phrase":"abogado para reclamar despido improcedente en Valencia","comp":1.3,"intent":5}]},
+ {"type":"structure","name":"pagina-area-practica-es","title":"Cómo se construye una página de área de práctica","tag":"Plantilla",
+  "blocks":[["El problema del cliente como título","con sus palabras, no con jerga"],["Respuesta clara al principio","qué puedes hacer por él"],["Cómo trabajáis el caso","pasos, documentos, plazos generales"],["Preguntas frecuentes","las que oyes en cada primera consulta"],["Contacto visible","teléfono, formulario y zona que atendéis"]]},
+ {"type":"loop","name":"rutina-mensual-abogados-es","title":"La rutina mensual de medición","tag":"Una vez al mes","center":"Mes",
+  "steps":[["Medir","posiciones, consultas y menciones en IA"],["Elegir","búsquedas que ya rozan la primera página"],["Mejorar","contenido, título y un enlace interno"],["Esperar y volver a medir","sin cambios nuevos antes de la siguiente revisión"]]}
+]}
