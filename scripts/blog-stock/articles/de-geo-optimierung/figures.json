@@ -1,0 +1,8 @@
+{"slug":"geo-optimierung","locale":"de","figures":[
+ {"type":"structure","name":"seo-vs-geo-de","title":"SEO und GEO: was sich ändert","tag":"Vergleich",
+  "blocks":[["Ziel bei SEO","eine gute Position in der Trefferliste"],["Ziel bei GEO","als Quelle in der KI-Antwort genannt werden"],["Gemeinsame Basis","indexierte, schnelle, klare Seiten"],["Bei GEO wichtiger","direkte Antworten und eindeutige Fakten"],["Bei GEO wichtiger","Erwähnungen auf anderen Websites"]]},
+ {"type":"funnel","name":"ki-fragen-de","title":"Allgemeine Frage oder konkrete Frage","tag":"Beispiel","competition":"Wettbewerb um die Nennung","intent":"Kaufabsicht","note":"Je konkreter die Frage an die KI, desto eher wird ein spezialisiertes Unternehmen genannt.",
+  "rows":[{"level":"Allgemein","phrase":"guter Steuerberater","comp":5,"intent":2},{"level":"Mittel","phrase":"Steuerberater für Freiberufler in Köln","comp":3.1,"intent":3.6},{"level":"Konkret","phrase":"Steuerberater für Onlinehändler mit Lagern in mehreren EU-Ländern","comp":1.2,"intent":5}]},
+ {"type":"loop","name":"ki-monitoring-de","title":"Das monatliche KI-Monitoring","tag":"Einmal im Monat","center":"Monat",
+  "steps":[["Fragen stellen","an ChatGPT, Gemini und Google KI"],["Auswerten","wer genannt wird, welche Quellen"],["Verbessern","Seiten und externe Erwähnungen"],["Erneut prüfen","im nächsten Zyklus"]]}
+]}

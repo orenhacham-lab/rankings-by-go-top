@@ -1,0 +1,8 @@
+{"slug":"aff-saas-affiliate-programs","locale":"en","figures":[
+ {"type":"structure","name":"one-off-vs-recurring-en","title":"One-off payout vs recurring commission","tag":"Comparison",
+  "blocks":[["One-off payout","paid once, when the customer signs up"],["Recurring commission","paid on every payment the customer makes"],["What it rewards","sending customers who stay"],["What it needs","a product people keep using"],["What builds over time","a base of active referred customers"]]},
+ {"type":"funnel","name":"audience-fit-en","title":"Which audience converts for SEO software","tag":"Fit","competition":"Effort to convince","intent":"Chance they subscribe","note":"The closer your audience is to running a website for a business, the less convincing it takes.",
+  "rows":[{"level":"Weak fit","phrase":"general make-money-online readers","comp":5,"intent":1.4},{"level":"Good fit","phrase":"bloggers and small business owners","comp":3,"intent":3.6},{"level":"Best fit","phrase":"agencies, freelancers and SEO consultants","comp":1.4,"intent":5}]},
+ {"type":"loop","name":"promotion-loop-en","title":"An honest promotion routine","tag":"Routine","center":"Partner",
+  "steps":[["Use it","on a real site of your own or a client's"],["Show it","screenshots, workflow, limits"],["Disclose","clearly, next to the link"],["Improve","the content that actually brings sign-ups"]]}
+]}

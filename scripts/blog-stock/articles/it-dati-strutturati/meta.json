@@ -1,0 +1,11 @@
+{
+ "locale": "it",
+ "slug": "dati-strutturati-seo",
+ "primaryKeyword": "dati strutturati",
+ "secondaryKeywords": ["schema markup", "dati strutturati google", "rich snippet", "json-ld seo"],
+ "title": "Dati strutturati: cosa sono e come usarli per Google e per le risposte dell'IA",
+ "excerpt": "I dati strutturati spiegano a Google e agli assistenti IA chi siete, cosa offrite e a quali domande risponde una pagina. Questa guida mostra quali tipi servono davvero a un'azienda, come aggiungerli senza errori e come verificarli.",
+ "metaTitle": "Dati strutturati: guida pratica per aziende",
+ "metaDescription": "Cosa sono i dati strutturati, quali tipi di schema.org servono a un'azienda (Organization, LocalBusiness, Product, FAQ, Article), come aggiungerli in JSON-LD e come verificarli con gli strumenti di Google.",
+ "motif": "serp"
+}

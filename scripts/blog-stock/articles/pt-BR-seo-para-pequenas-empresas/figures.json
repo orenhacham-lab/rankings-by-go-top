@@ -1,0 +1,8 @@
+{"slug":"seo-para-pequenas-empresas","locale":"pt-BR","figures":[
+ {"type":"funnel","name":"funil-palavras-pt","title":"Palavra ampla x palavra específica","tag":"Exemplo","competition":"Concorrência","intent":"Intenção de compra","note":"Quanto mais específica a busca, mais fácil aparecer e mais perto a pessoa está de decidir.",
+  "rows":[{"level":"Ampla","phrase":"bolo","comp":5,"intent":1.6},{"level":"Média","phrase":"bolo de aniversário em Curitiba","comp":3.1,"intent":3.6},{"level":"Específica","phrase":"encomendar bolo sem lactose para aniversário em Curitiba","comp":1.2,"intent":5}]},
+ {"type":"structure","name":"estrutura-pagina-pt","title":"Como montar uma página que traz clientes","tag":"Modelo",
+  "blocks":[["A pergunta do cliente como título","com as palavras que ele usa na busca"],["Resposta direta logo no início","sem rodeios sobre a empresa"],["Detalhes, exemplos e diferenças","o que só quem faz o trabalho sabe"],["Perguntas frequentes","as que chegam no WhatsApp e no telefone"],["Link para a página de serviço","onde o leitor vira contato"]]},
+ {"type":"loop","name":"rotina-mensal-pt","title":"A rotina mensal de medição","tag":"Uma vez por mês","center":"Mês",
+  "steps":[["Medir","posições, impressões e menções em IA"],["Escolher","palavras que estão na segunda página"],["Melhorar","texto, título e um link interno"],["Esperar e medir de novo","sem mudanças novas antes da próxima revisão"]]}
+]}

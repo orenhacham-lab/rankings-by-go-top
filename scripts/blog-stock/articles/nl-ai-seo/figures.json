@@ -1,0 +1,8 @@
+{"slug":"ai-seo","locale":"nl","figures":[
+ {"type":"structure","name":"twee-kanten-ai-seo-nl","title":"De twee kanten van AI SEO","tag":"Overzicht",
+  "blocks":[["AI als hulpmiddel","sneller onderzoek, opzetten en controleren"],["Wat u zelf blijft doen","feiten, ervaring, eindredactie"],["AI als zoekmachine","ChatGPT, Gemini en Google AI"],["Wat daar telt","duidelijke antwoorden en vermeldingen elders"],["Wat beide verbindt","een goed geïndexeerde, betrouwbare website"]]},
+ {"type":"funnel","name":"ai-taken-nl","title":"Welke SEO-taken u aan AI kunt geven","tag":"Richtlijn","competition":"Risico zonder controle","intent":"Tijdwinst","note":"Hoe dichter een taak bij uw eigen kennis en ervaring ligt, hoe meer menselijke controle nodig is.",
+  "rows":[{"level":"Veilig","phrase":"zoekwoorden groeperen en meta-omschrijvingen opzetten","comp":1.3,"intent":4.6},{"level":"Met controle","phrase":"een eerste opzet van een artikel","comp":3,"intent":4},{"level":"Zelf doen","phrase":"advies, prijzen en ervaringen uit de praktijk","comp":5,"intent":1.6}]},
+ {"type":"loop","name":"maandroutine-ai-nl","title":"De maandelijkse meetroutine","tag":"Eén keer per maand","center":"Maand",
+  "steps":[["Meten","posities in Google en vermeldingen in AI"],["Kiezen","pagina's die bijna op pagina één staan"],["Verbeteren","tekst, titel en een interne link"],["Opnieuw meten","pas bij de volgende ronde"]]}
+]}
