@@ -1,0 +1,16 @@
+{
+ "locale": "en",
+ "slug": "pagespeed-insights-explained",
+ "primaryKeyword": "pagespeed insights",
+ "secondaryKeywords": [
+  "page speed test",
+  "google page speed",
+  "core web vitals",
+  "improve website speed"
+ ],
+ "title": "PageSpeed Insights Explained: What the Scores Mean and What to Fix First",
+ "excerpt": "PageSpeed Insights gives you a score, a list of warnings and a lot of jargon. This guide explains how to read the report, the difference between lab and field data, and which fixes usually matter most for a business website.",
+ "metaTitle": "PageSpeed Insights Explained: Read the Report, Fix What Matters",
+ "metaDescription": "How to read a PageSpeed Insights report: lab data vs real-user data, what Core Web Vitals measure, and the order in which to fix images, scripts, hosting and layout shifts.",
+ "motif": "serp"
+}

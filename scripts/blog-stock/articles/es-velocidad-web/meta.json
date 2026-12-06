@@ -1,0 +1,16 @@
+{
+ "locale": "es",
+ "slug": "velocidad-web-como-medirla-y-mejorarla",
+ "primaryKeyword": "velocidad web",
+ "secondaryKeywords": [
+  "test velocidad web",
+  "pagespeed insights",
+  "core web vitals",
+  "acelerar página web"
+ ],
+ "title": "Velocidad web: cómo medirla, leer el informe y mejorar primero lo que más pesa",
+ "excerpt": "Una web lenta pierde visitas antes de enseñar nada. Esta guía explica cómo medir la velocidad, qué significan las métricas de Google y en qué orden corregir imágenes, scripts y hosting.",
+ "metaTitle": "Velocidad web: medir, entender y mejorar paso a paso",
+ "metaDescription": "Cómo medir la velocidad de una web con PageSpeed Insights, qué son las Core Web Vitals y qué arreglar primero: imágenes, scripts, caché y hosting. Guía práctica para pymes.",
+ "motif": "serp"
+}
