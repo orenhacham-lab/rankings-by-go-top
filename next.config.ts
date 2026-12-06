@@ -60,6 +60,14 @@ const nextConfig: NextConfig = {
         hostname: '*.supabase.co',
         pathname: '/storage/v1/object/public/**',
       },
+      {
+        // Covers of the hand-written blog articles are static files in
+        // public/blog-media and their rows store the absolute URL (it also
+        // feeds og:image and the Article schema, which need one).
+        protocol: 'https',
+        hostname: 'www.gotopseo.com',
+        pathname: '/blog-media/**',
+      },
     ],
   },
   async headers() {
