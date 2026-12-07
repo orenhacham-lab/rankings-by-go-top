@@ -70,8 +70,24 @@ export async function testWixConnection(creds: WixCreds, fetchImpl: FetchLike = 
   const res = await call(fetchImpl, WIX_LIST_POSTS_PATH, { method: 'GET', headers: wixHeaders(creds) })
   if (res.status < 200 || res.status >= 300) return { ok: false, ...codeForStatus(res.status) }
   const posts = (res.json as { posts?: { memberId?: unknown }[] } | null)?.posts
-  const memberId = Array.isArray(posts) && typeof posts[0]?.memberId === 'string' ? posts[0].memberId : null
+  let memberId = Array.isArray(posts) && typeof posts[0]?.memberId === 'string' ? posts[0].memberId : null
+  // A blog with no posts has no author to copy: ask Wix for a site member instead.
+  if (!memberId) memberId = await findWixMemberId(creds, fetchImpl)
   return { ok: true, memberId }
+}
+
+export const WIX_MEMBERS_PATH = '/members/v1/members?fieldsets=PUBLIC&paging.limit=1'
+
+/**
+ * A member id to own the post when the blog has no post to copy one from.
+ * Best effort: the key may lack the Members permission, then this is null and
+ * the caller behaves exactly as before (wix_no_author).
+ */
+export async function findWixMemberId(creds: WixCreds, fetchImpl: FetchLike = fetch as unknown as FetchLike): Promise<string | null> {
+  const res = await call(fetchImpl, WIX_MEMBERS_PATH, { method: 'GET', headers: wixHeaders(creds) })
+  if (res.status < 200 || res.status >= 300) return null
+  const members = (res.json as { members?: { id?: unknown }[] } | null)?.members
+  return Array.isArray(members) && typeof members[0]?.id === 'string' ? members[0].id : null
 }
 
 // ── HTML → Ricos ──────────────────────────────────────────────────────────────
@@ -322,6 +338,8 @@ export async function publishToWix(
   fetchImpl: FetchLike = fetch as unknown as FetchLike,
 ): Promise<SitePublishResult> {
   if (!article.title || !article.content_html) return { ok: false, code: 'article_empty', retryable: false }
+  // No stored author (the blog had no posts at connect time): look one up now, so the merchant need not publish a post by hand.
+  if (!creds.memberId) creds = { ...creds, memberId: await findWixMemberId(creds, fetchImpl) }
   let res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(buildWixDraftRequest(article, creds.memberId)) })
   // The designed body is rejected (a 400): publish the plain body instead, so the design never costs a post.
   if (res.status === 400 && article.wix_design) {
