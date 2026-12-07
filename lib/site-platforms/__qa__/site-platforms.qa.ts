@@ -296,6 +296,18 @@ async function main() {
     check('E2: API-key auth headers: Authorization = key, wix-site-id = site', calls[0].headers.Authorization === WIX_KEY && calls[0].headers['wix-site-id'] === WIX_SITE)
     check('E3: the blog author is read from the post', t.ok && t.memberId === 'm-9')
 
+    // Empty blog: the author comes from the Members API, so no manual first post is needed.
+    const emptyBlog = (c: WixCall) => c.url.includes('/members/') ? { status: 200, body: { members: [{ id: 'mem-1' }] } } : { status: 200, body: { posts: [] } }
+    const t2 = await testWixConnection({ siteId: WIX_SITE, apiKey: WIX_KEY }, fakeWix(emptyBlog))
+    check('E3b: empty blog → member id from /members/v1/members', t2.ok && t2.memberId === 'mem-1')
+    const pc: WixCall[] = []
+    const p2 = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: null }, { title: 'T', content_html: '<p>x</p>' } as never,
+      fakeWix((c) => c.url.includes('/members/') ? { status: 200, body: { members: [{ id: 'mem-1' }] } } : { status: 200, body: { draftPost: { id: 'd1', url: 'https://x.com/p' } } }, pc))
+    const posted = pc.find((c) => c.method === 'POST')
+    check('E3c: publish with no stored author looks one up and posts with it', p2.ok && !!posted && JSON.parse(String(posted.body)).draftPost.memberId === 'mem-1')
+    const t3 = await testWixConnection({ siteId: WIX_SITE, apiKey: WIX_KEY }, fakeWix((c) => c.url.includes('/members/') ? { status: 403, body: {} } : { status: 200, body: { posts: [] } }))
+    check('E3d: members lookup refused → still ok with null author (old behaviour)', t3.ok && t3.memberId === null)
+
     const pubCalls: WixCall[] = []
     const article = {
       id: 'art-1', title: 'How to pick running shoes', slug: 'pick-running-shoes', excerpt: 'Short answer first.',
