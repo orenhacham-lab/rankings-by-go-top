@@ -299,6 +299,9 @@ async function main() {
     // Empty blog: the author comes from the Members API, so no manual first post is needed.
     const emptyBlog = (c: WixCall) => c.url.includes('/members/') ? { status: 200, body: { members: [{ id: 'mem-1' }] } } : { status: 200, body: { posts: [] } }
     const t2 = await testWixConnection({ siteId: WIX_SITE, apiKey: WIX_KEY }, fakeWix(emptyBlog))
+    const heReq = buildWixDraftRequest({ title: 'T', content_html: '<p>שלום עולם, זה מאמר בעברית</p>' } as never, 'm-9') as { draftPost: { language?: string } }
+    const enReq = buildWixDraftRequest({ title: 'T', content_html: '<p>Hello world, an English article</p>' } as never, 'm-9') as { draftPost: { language?: string } }
+    check('E3e: the post carries its own language (he / en), so a Hebrew blog feed shows it', heReq.draftPost.language === 'he' && enReq.draftPost.language === 'en')
     check('E3b: empty blog → member id from /members/v1/members', t2.ok && t2.memberId === 'mem-1')
     const pc: WixCall[] = []
     const p2 = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: null }, { title: 'T', content_html: '<p>x</p>' } as never,
