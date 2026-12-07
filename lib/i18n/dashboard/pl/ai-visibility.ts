@@ -217,7 +217,7 @@ export const aiVisibilityPl: DeepPartial<DashboardDictionary> = {
       siteIdHint: 'Znajduje się w adresie kokpitu Wix, zaraz po /dashboard/.',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'Klucz API',
-      apiKeyHint: 'Prosimy utworzyć go na swoim koncie Wix w sekcji API Keys, z uprawnieniami do bloga. Zapisujemy go zaszyfrowany i nigdy więcej nie pokazujemy.',
+      apiKeyHint: 'Prosimy utworzyć go na swoim koncie Wix w sekcji API Keys, z uprawnieniami do bloga oraz Manage Media Manager (dla obrazu artykułu) i odczytu Members. Zapisujemy go zaszyfrowany i nigdy więcej nie pokazujemy.',
       test: 'Przetestuj połączenie',
       testing: 'Test trwa …',
       testOk: 'Połączenie działa. Znaleźliśmy bloga na witrynie.',

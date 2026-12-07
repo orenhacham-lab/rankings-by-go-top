@@ -5981,7 +5981,7 @@ export const dashboardEs: DeepPartial<DashboardDictionary> = {
       siteIdHint: 'Está en la dirección de tu panel de Wix, justo después de /dashboard/.',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'Clave de API',
-      apiKeyHint: 'Créala en tu cuenta de Wix, en API Keys, con permisos de blog. Se guarda cifrada y no se vuelve a mostrar.',
+      apiKeyHint: 'Créala en tu cuenta de Wix, en API Keys, con permisos de blog, más Manage Media Manager (para la imagen del artículo) y lectura de Members. Se guarda cifrada y no se vuelve a mostrar.',
       test: 'Probar la conexión',
       testing: 'Probando…',
       testOk: 'La conexión funciona. Hemos encontrado el blog en tu web.',

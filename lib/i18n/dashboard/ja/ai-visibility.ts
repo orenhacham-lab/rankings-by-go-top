@@ -208,7 +208,7 @@ export const aiVisibilityJa: DeepPartial<DashboardDictionary> = {
       siteIdHint: 'Wix のダッシュボードのURLの、/dashboard/ のすぐあとにあります。',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'API キー',
-      apiKeyHint: 'Wix のアカウントの API Keys で、ブログの権限を付けて作成します。暗号化して保存し、以後は表示されません。',
+      apiKeyHint: 'Wix のアカウントの API Keys で、ブログの権限に加えて、Manage Media Manager(記事の画像用)と Members の読み取り権限を付けて作成します。暗号化して保存し、以後は表示されません。',
       test: '連携を確認',
       testing: '確認しています…',
       testOk: '連携できています。サイトにブログが見つかりました。',

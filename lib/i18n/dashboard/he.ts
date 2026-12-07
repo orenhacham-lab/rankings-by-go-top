@@ -6314,7 +6314,7 @@ export const dashboardHe = {
       siteIdHint: 'מופיע בכתובת של לוח הבקרה ב-Wix, מיד אחרי ‎/dashboard/‎.',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'מפתח API',
-      apiKeyHint: 'נוצר בחשבון Wix שלכם תחת API Keys, עם הרשאה לבלוג. נשמר מוצפן ולא יוצג שוב.',
+      apiKeyHint: 'נוצר בחשבון Wix שלכם תחת API Keys, עם הרשאה לבלוג, וגם הרשאת ניהול מדיה (Manage Media Manager) לתמונת המאמר והרשאת קריאה לחברי האתר (Members). נשמר מוצפן ולא יוצג שוב.',
       test: 'בדיקת חיבור',
       testing: 'בודקים…',
       testOk: 'החיבור תקין. מצאנו את הבלוג באתר.',
