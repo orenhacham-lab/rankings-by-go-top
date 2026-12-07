@@ -164,7 +164,11 @@ console.log('\nG) source guards')
   check('MUT: a hero back to the bare initial fails G7', shown(entries.map(([f, s, re]) => [f, f.includes('HeroCard') ? s.replace(/<SiteAvatar[\s\S]*?\/>/, '<span>{initial}</span>') : s, re])).length === 1)
 
   const config = read('next.config.ts')
-  check('G8: next.config keeps its one image host (no icon host was opened) and sets no img-src', /hostname: '\*\.supabase\.co'/.test(config) && (config.match(/hostname:/g) ?? []).length === 1 && !/img-src/.test(config))
+  const hosts = [...config.matchAll(/hostname: '([^']+)'/g)].map((m) => m[1])
+  check('G8: next.config opens only the Supabase storage host and the site\'s own /blog-media (no icon host was opened) and sets no img-src',
+    hosts.length === 2 && hosts[0] === '*.supabase.co' && hosts[1] === 'www.gotopseo.com' && /pathname: '\/blog-media\/\*\*'/.test(config) && !/img-src/.test(config))
+  const widened = config + "\n{ hostname: 'icons.example.com' }"
+  check('G8 MUT: an extra icon host is caught', [...widened.matchAll(/hostname: '([^']+)'/g)].length !== 2)
 }
 
 console.log(`\n${pass} passed, ${fail} failed`)
