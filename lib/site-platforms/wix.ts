@@ -307,12 +307,14 @@ export function htmlToRicos(html: string, headingColor?: string | null): { nodes
 export function buildWixDraftRequest(article: SitePublishArticle, memberId: string | null, withDesign = true) {
   const design = withDesign ? article.wix_design ?? null : null
   const image = article.featured_image_url && /^https:\/\//i.test(article.featured_image_url) ? article.featured_image_url : null
+  const coverHtml = image ? `<img src="${image.replace(/"/g, '%22')}" alt="${String(article.title ?? '').replace(/[<>"&]/g, ' ').slice(0, 120)}">` : ''
   const tags: { type: string; children?: string; props?: Record<string, string> }[] = []
   if (article.meta_title) tags.push({ type: 'title', children: article.meta_title })
   if (article.meta_description) tags.push({ type: 'meta', props: { name: 'description', content: article.meta_description } })
   const draftPost: Record<string, unknown> = {
     title: String(article.title ?? '').slice(0, 200),
-    richContent: design ? htmlToRicos(wixDesignHtml(article.content_html ?? '', design)) : htmlToRicos(article.content_html ?? ''),
+    // The cover also opens the body as a normal image: Wix does not fetch an external cover url (the feed card stays empty) and its post page shows no cover on top.
+    richContent: htmlToRicos(coverHtml + (design ? wixDesignHtml(article.content_html ?? '', design) : (article.content_html ?? ''))),
   }
   if (article.excerpt) draftPost.excerpt = article.excerpt.slice(0, 500)
   if (article.slug) draftPost.seoSlug = article.slug.slice(0, 100)
