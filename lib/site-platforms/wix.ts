@@ -303,11 +303,38 @@ export function htmlToRicos(html: string, headingColor?: string | null): { nodes
   return { nodes }
 }
 
+export type WixImage = { id: string; url: string }
+export const WIX_IMPORT_FILE_PATH = '/site-media/v1/files/import'
+
+/**
+ * Copy the cover into the site's Media Manager (Wix shows only its own media).
+ * Best effort: a key without the Media permission, a slow import or any error
+ * gives null and the post goes out exactly as before.
+ */
+export async function importWixImage(creds: WixCreds, url: string, title: string, fetchImpl: FetchLike = fetch as unknown as FetchLike): Promise<WixImage | null> {
+  if (!/^https:\/\//i.test(url)) return null
+  const res = await call(fetchImpl, WIX_IMPORT_FILE_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify({ url, mediaType: 'IMAGE', displayName: (title || 'cover').slice(0, 120) + '.jpg' }) })
+  if (res.status < 200 || res.status >= 300) { console.warn('[wix-publish] cover import refused', { status: res.status }); return null }
+  const file = (res.json as { file?: { id?: unknown; url?: unknown; operationStatus?: unknown } } | null)?.file
+  if (!file || typeof file.id !== 'string') return null
+  let cur = file
+  for (let i = 0; i < 8 && cur.operationStatus === 'PENDING'; i++) {
+    await new Promise((r) => setTimeout(r, 1000))
+    const g = await call(fetchImpl, `/site-media/v1/files/${encodeURIComponent(file.id as string)}`, { method: 'GET', headers: wixHeaders(creds) })
+    const f = (g.json as { file?: typeof file } | null)?.file
+    if (f) cur = f
+  }
+  if (cur.operationStatus !== 'READY' && cur.operationStatus !== undefined) { console.warn('[wix-publish] cover import not ready', { status: String(cur.operationStatus) }); return null }
+  const u = typeof cur.url === 'string' && /^https:\/\//i.test(cur.url) ? cur.url : `https://static.wixstatic.com/media/${file.id}`
+  return { id: file.id as string, url: u }
+}
+
 /** The request body we send to CreateDraftPost. Exported for the QA suite. */
-export function buildWixDraftRequest(article: SitePublishArticle, memberId: string | null, withDesign = true) {
+export function buildWixDraftRequest(article: SitePublishArticle, memberId: string | null, withDesign = true, wixImage: WixImage | null = null) {
   const design = withDesign ? article.wix_design ?? null : null
   const image = article.featured_image_url && /^https:\/\//i.test(article.featured_image_url) ? article.featured_image_url : null
-  const coverHtml = image ? `<img src="${image.replace(/"/g, '%22')}" alt="${String(article.title ?? '').replace(/[<>"&]/g, ' ').slice(0, 120)}">` : ''
+  // Wix renders an image only from its own Media Manager: an external src shows an empty box. So the cover opens the body only once imported.
+  const coverHtml = wixImage ? `<img src="${wixImage.url.replace(/"/g, '%22')}" alt="${String(article.title ?? '').replace(/[<>"&]/g, ' ').slice(0, 120)}">` : ''
   const tags: { type: string; children?: string; props?: Record<string, string> }[] = []
   if (article.meta_title) tags.push({ type: 'title', children: article.meta_title })
   if (article.meta_description) tags.push({ type: 'meta', props: { name: 'description', content: article.meta_description } })
@@ -321,7 +348,8 @@ export function buildWixDraftRequest(article: SitePublishArticle, memberId: stri
   if (memberId) draftPost.memberId = memberId
   // Wix files a post under the site's language when none is sent (English on a site whose blog feed is Hebrew), and the feed then hides it.
   draftPost.language = articleLanguage(article.content_html ?? '')
-  if (image) draftPost.media = { wixMedia: { image: { url: image } }, displayed: true, custom: true }
+  if (wixImage) draftPost.media = { wixMedia: { image: { id: wixImage.id, url: wixImage.url } }, displayed: true, custom: true }
+  else if (image) draftPost.media = { wixMedia: { image: { url: image } }, displayed: true, custom: true }
   if (tags.length) draftPost.seoData = { tags }
   return { draftPost, publish: true, fieldsets: ['URL'] }
 }
@@ -345,11 +373,12 @@ export async function publishToWix(
   if (!article.title || !article.content_html) return { ok: false, code: 'article_empty', retryable: false }
   // No stored author (the blog had no posts at connect time): look one up now, so the merchant need not publish a post by hand.
   if (!creds.memberId) creds = { ...creds, memberId: await findWixMemberId(creds, fetchImpl) }
-  let res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(buildWixDraftRequest(article, creds.memberId)) })
+  const cover = article.featured_image_url ? await importWixImage(creds, article.featured_image_url, article.title ?? '', fetchImpl) : null
+  let res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(buildWixDraftRequest(article, creds.memberId, true, cover)) })
   // The designed body is rejected (a 400): publish the plain body instead, so the design never costs a post.
   if (res.status === 400 && article.wix_design) {
     console.warn('[wix-publish] designed body rejected, retrying plain')
-    res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(buildWixDraftRequest(article, creds.memberId, false)) })
+    res = await call(fetchImpl, WIX_CREATE_DRAFT_PATH, { method: 'POST', headers: wixHeaders(creds), body: JSON.stringify(buildWixDraftRequest(article, creds.memberId, false, cover)) })
   }
   if (res.status < 200 || res.status >= 300) {
     // Wix requires an owner member for an app-created post. Without one (a blog

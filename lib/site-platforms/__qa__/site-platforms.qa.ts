@@ -30,7 +30,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { FakeAdmin } from '../../__qa__/_fake-admin'
 import { admitWebhookUrl, admitWebhookUrlSyntax, sendGuardedPost, WebhookTransportError, WEBHOOK_MAX_BODY_BYTES, type Transport, type TransportRequest } from '../outbound'
 import { signWebhookBody, verifyWebhookSignature, deliverWebhook, buildTestPayload, buildArticlePayload, deliveryIdFor, SIGNATURE_HEADER, TIMESTAMP_HEADER } from '../webhook'
-import { testWixConnection, publishToWix, buildWixDraftRequest, htmlToRicos, WIX_API_BASE, type FetchLike } from '../wix'
+import { testWixConnection, publishToWix, importWixImage, buildWixDraftRequest, htmlToRicos, WIX_API_BASE, type FetchLike } from '../wix'
 import { sanitizeSiteConnection, SITE_ERROR_CODES, type SiteConnectionRow, type SitePlatform } from '../types'
 import { isPlatformSwitchLocked } from '../store'
 import { switchView, switchSteps, FIELDS_BY_PLATFORM, disconnectUrl, type SwitchStep } from '../switch-flow'
@@ -302,8 +302,14 @@ async function main() {
     const heReq = buildWixDraftRequest({ title: 'T', content_html: '<p>שלום עולם, זה מאמר בעברית</p>' } as never, 'm-9') as { draftPost: { language?: string } }
     const enReq = buildWixDraftRequest({ title: 'T', content_html: '<p>Hello world, an English article</p>' } as never, 'm-9') as { draftPost: { language?: string } }
     check('E3e: the post carries its own language (he / en), so a Hebrew blog feed shows it', heReq.draftPost.language === 'he' && enReq.draftPost.language === 'en')
-    const covReq = buildWixDraftRequest({ title: 'T', content_html: '<p>x</p>', featured_image_url: 'https://cdn.example.com/c.jpg' } as never, 'm-9') as unknown as { draftPost: { richContent: { nodes: { type: string }[] } } }
-    check('E3f: a cover image opens the body as an IMAGE node', covReq.draftPost.richContent.nodes[0]?.type === 'IMAGE' && JSON.stringify(covReq.draftPost.richContent).includes('https://cdn.example.com/c.jpg'))
+    const covCalls: WixCall[] = []
+    const covImg = await importWixImage({ siteId: WIX_SITE, apiKey: WIX_KEY }, 'https://cdn.example.com/c.jpg', 'T', fakeWix(() => ({ status: 200, body: { file: { id: 'f1~mv2.jpg', operationStatus: 'READY', url: 'https://static.wixstatic.com/media/f1~mv2.jpg' } } }), covCalls))
+    check('E3f: the cover is imported into the Wix Media Manager (POST /site-media/v1/files/import)', !!covImg && covImg.id === 'f1~mv2.jpg' && covCalls[0].url === `${WIX_API_BASE}/site-media/v1/files/import` && JSON.parse(covCalls[0].body ?? '{}').url === 'https://cdn.example.com/c.jpg')
+    const covReq = buildWixDraftRequest({ title: 'T', content_html: '<p>x</p>', featured_image_url: 'https://cdn.example.com/c.jpg' } as never, 'm-9', true, covImg) as unknown as { draftPost: { richContent: { nodes: { type: string }[] }; media: { wixMedia: { image: { id: string } } } } }
+    check('E3g: an imported cover opens the body as an IMAGE node and is the post cover (by Wix media id)', covReq.draftPost.richContent.nodes[0]?.type === 'IMAGE' && JSON.stringify(covReq.draftPost.richContent).includes('static.wixstatic.com') && covReq.draftPost.media.wixMedia.image.id === 'f1~mv2.jpg')
+    const noCov = buildWixDraftRequest({ title: 'T', content_html: '<p>x</p>', featured_image_url: 'https://cdn.example.com/c.jpg' } as never, 'm-9') as unknown as { draftPost: { richContent: { nodes: { type: string }[] } } }
+    check('E3h: without an import there is NO image node (an external src is an empty box in Wix)', noCov.draftPost.richContent.nodes[0]?.type !== 'IMAGE')
+    check('E3i: import refused (no Media permission) → null, the post still goes out', (await importWixImage({ siteId: WIX_SITE, apiKey: WIX_KEY }, 'https://cdn.example.com/c.jpg', 'T', fakeWix(() => ({ status: 403, body: {} })))) === null)
     check('E3b: empty blog → member id from /members/v1/members', t2.ok && t2.memberId === 'mem-1')
     const pc: WixCall[] = []
     const p2 = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: null }, { title: 'T', content_html: '<p>x</p>' } as never,
@@ -321,15 +327,16 @@ async function main() {
     }
     const out = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, article,
       fakeWix(() => ({ status: 200, body: { draftPost: { id: 'wix-post-1', url: { base: 'https://owner.wixsite.com/blog', path: '/post/pick-running-shoes' } } } }), pubCalls))
-    const body = JSON.parse(pubCalls[0]?.body ?? '{}')
-    check('E4: publish is ONE POST to /blog/v3/draft-posts with publish: true', pubCalls.length === 1 && pubCalls[0].method === 'POST' && pubCalls[0].url === `${WIX_API_BASE}/blog/v3/draft-posts` && body.publish === true)
+    const postCall = pubCalls.find((c) => c.url.endsWith('/blog/v3/draft-posts'))
+    const body = JSON.parse(postCall?.body ?? '{}')
+    check('E4: publish is ONE POST to /blog/v3/draft-posts with publish: true (after the best-effort cover import)', pubCalls.filter((c) => c.url.endsWith('/blog/v3/draft-posts')).length === 1 && postCall?.method === 'POST' && body.publish === true && pubCalls.every((c) => c === postCall || c.url.includes('/site-media/')))
     check('E5: title, slug, excerpt and the author member id are sent', body.draftPost.title === article.title && body.draftPost.seoSlug === article.slug && body.draftPost.excerpt === article.excerpt && body.draftPost.memberId === 'm-9')
     check('E6: the featured image is the cover media ({ url } as the Wix SDK sends a non-Wix image)',
       body.draftPost.media?.wixMedia?.image?.url === article.featured_image_url && body.draftPost.media.displayed === true)
     check('E7: meta title and description go in seoData', JSON.stringify(body.draftPost.seoData) === JSON.stringify({ tags: [{ type: 'title', children: 'Pick running shoes' }, { type: 'meta', props: { name: 'description', content: 'A guide.' } }] }))
     const types = (body.draftPost.richContent.nodes as { type: string }[]).map((n) => n.type).join(',')
-    check('E8: the HTML becomes Ricos nodes (cover image first, then heading, paragraph, list, image; a table kept as HTML)', types === 'IMAGE,HEADING,PARAGRAPH,BULLETED_LIST,IMAGE,HTML', types)
-    const para = body.draftPost.richContent.nodes[2].nodes as { textData: { text: string; decorations: { type: string; linkData?: { link: { url: string } } }[] } }[]
+    check('E8: the HTML becomes Ricos nodes (heading, paragraph, list, image; a table kept as HTML)', types === 'HEADING,PARAGRAPH,BULLETED_LIST,IMAGE,HTML', types)
+    const para = body.draftPost.richContent.nodes[1].nodes as { textData: { text: string; decorations: { type: string; linkData?: { link: { url: string } } }[] } }[]
     check('E9: bold and link decorations survive', para.some((n) => n.textData.text === 'late' && n.textData.decorations.some((d) => d.type === 'BOLD')) &&
       para.some((n) => n.textData.text === 'this' && n.textData.decorations.some((d) => d.type === 'LINK' && d.linkData?.link.url === 'https://example.com/x')))
     check('E10: the post id and its https URL come back', out.ok && out.postId === 'wix-post-1' && out.url === 'https://owner.wixsite.com/blog/post/pick-running-shoes')
@@ -353,17 +360,17 @@ async function main() {
     const dReq = buildWixDraftRequest(dArticle, 'm-9')
     const dNodes = dReq.draftPost.richContent as { nodes: { type: string; nodes: { textData?: { text: string; decorations: { type: string; colorData?: { foreground: string } }[] } }[] }[] }
     const dTypes = dNodes.nodes.map((n) => n.type).join(',')
-    check('W1: lead becomes a quote block, takeaways a bullet list, no HTML node', dTypes.startsWith('IMAGE,BLOCKQUOTE,PARAGRAPH,BULLETED_LIST,HEADING') && !dTypes.includes('HTML'), dTypes)
+    check('W1: lead becomes a quote block, takeaways a bullet list, no HTML node', dTypes.startsWith('BLOCKQUOTE,PARAGRAPH,BULLETED_LIST,HEADING') && !dTypes.includes('HTML'), dTypes)
     const heads = dNodes.nodes.filter((n) => n.type === 'HEADING')
     check('W2: headings carry NO fixed colour (a dark Wix theme would hide a dark brand colour); the site theme decides', heads.length === 3 && !JSON.stringify(dReq.draftPost.richContent).includes('COLOR'))
-    check('W3: the lead label reads "In short"', JSON.stringify(dNodes.nodes[1]).includes('In short'))
+    check('W3: the lead label reads "In short"', JSON.stringify(dNodes.nodes[0]).includes('In short'))
     const plain = buildWixDraftRequest(dArticle, 'm-9', false)
     check('W4: without design (minimal) the body is exactly as before', JSON.stringify(plain.draftPost.richContent) === JSON.stringify(buildWixDraftRequest({ ...dArticle, wix_design: null }, 'm-9').draftPost.richContent) && !JSON.stringify(plain.draftPost.richContent).includes('COLOR') && !JSON.stringify(plain.draftPost.richContent).includes('BLOCKQUOTE'))
     const retryCalls: WixCall[] = []
     const retried = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, dArticle,
       fakeWix(() => (retryCalls.length === 1 ? { status: 400, body: 'bad' } : { status: 200, body: { draftPost: { id: 'wix-2', url: 'https://owner.wixsite.com/blog/p' } } }), retryCalls))
     check('W5: a rejected designed body is retried plain, and the post goes out', retried.ok && retryCalls.length === 2 && JSON.stringify(JSON.parse(retryCalls[1].body ?? '{}').draftPost.richContent).includes('COLOR') === false)
-    check('W5b: without a design a 400 is not retried', await (async () => { const c: WixCall[] = []; await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, { ...dArticle, wix_design: null }, fakeWix(() => ({ status: 400, body: 'x' }), c)); return c.length === 1 })())
+    check('W5b: without a design a 400 is not retried', await (async () => { const c: WixCall[] = []; await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, { ...dArticle, wix_design: null }, fakeWix(() => ({ status: 400, body: 'x' }), c)); return c.filter((x) => x.url.endsWith('/blog/v3/draft-posts')).length === 1 })())
     check('W6 MUT: with the retry removed a 400 would fail the post (control: single attempt returns not ok)', await (async () => { const r = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: 'm-9' }, { ...dArticle, wix_design: null }, fakeWix(() => ({ status: 400, body: 'x' }))); return !r.ok })())
   }
 
