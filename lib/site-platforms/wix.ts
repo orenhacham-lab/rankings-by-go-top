@@ -21,6 +21,7 @@
  * search engines inside an iframe.
  */
 import { wixDesignHtml } from '@/lib/content/article-style/wix-design'
+import { articleLanguage } from '@/lib/content/article-style/labels'
 import type { SitePublishArticle, SitePublishResult, SiteErrorCode } from './types'
 
 export const WIX_API_BASE = 'https://www.wixapis.com'
@@ -311,11 +312,13 @@ export function buildWixDraftRequest(article: SitePublishArticle, memberId: stri
   if (article.meta_description) tags.push({ type: 'meta', props: { name: 'description', content: article.meta_description } })
   const draftPost: Record<string, unknown> = {
     title: String(article.title ?? '').slice(0, 200),
-    richContent: design ? htmlToRicos(wixDesignHtml(article.content_html ?? '', design), design.color) : htmlToRicos(article.content_html ?? ''),
+    richContent: design ? htmlToRicos(wixDesignHtml(article.content_html ?? '', design)) : htmlToRicos(article.content_html ?? ''),
   }
   if (article.excerpt) draftPost.excerpt = article.excerpt.slice(0, 500)
   if (article.slug) draftPost.seoSlug = article.slug.slice(0, 100)
   if (memberId) draftPost.memberId = memberId
+  // Wix files a post under the site's language when none is sent (English on a site whose blog feed is Hebrew), and the feed then hides it.
+  draftPost.language = articleLanguage(article.content_html ?? '')
   if (image) draftPost.media = { wixMedia: { image: { url: image } }, displayed: true, custom: true }
   if (tags.length) draftPost.seoData = { tags }
   return { draftPost, publish: true, fieldsets: ['URL'] }

@@ -299,6 +299,9 @@ async function main() {
     // Empty blog: the author comes from the Members API, so no manual first post is needed.
     const emptyBlog = (c: WixCall) => c.url.includes('/members/') ? { status: 200, body: { members: [{ id: 'mem-1' }] } } : { status: 200, body: { posts: [] } }
     const t2 = await testWixConnection({ siteId: WIX_SITE, apiKey: WIX_KEY }, fakeWix(emptyBlog))
+    const heReq = buildWixDraftRequest({ title: 'T', content_html: '<p>שלום עולם, זה מאמר בעברית</p>' } as never, 'm-9') as { draftPost: { language?: string } }
+    const enReq = buildWixDraftRequest({ title: 'T', content_html: '<p>Hello world, an English article</p>' } as never, 'm-9') as { draftPost: { language?: string } }
+    check('E3e: the post carries its own language (he / en), so a Hebrew blog feed shows it', heReq.draftPost.language === 'he' && enReq.draftPost.language === 'en')
     check('E3b: empty blog → member id from /members/v1/members', t2.ok && t2.memberId === 'mem-1')
     const pc: WixCall[] = []
     const p2 = await publishToWix({ siteId: WIX_SITE, apiKey: WIX_KEY, memberId: null }, { title: 'T', content_html: '<p>x</p>' } as never,
@@ -350,7 +353,7 @@ async function main() {
     const dTypes = dNodes.nodes.map((n) => n.type).join(',')
     check('W1: lead becomes a quote block, takeaways a bullet list, no HTML node', dTypes.startsWith('BLOCKQUOTE,PARAGRAPH,BULLETED_LIST,HEADING') && !dTypes.includes('HTML'), dTypes)
     const heads = dNodes.nodes.filter((n) => n.type === 'HEADING')
-    check('W2: headings carry the brand colour as a native text colour', heads.length === 3 && heads.every((h) => h.nodes.every((c) => c.textData?.decorations.some((d) => d.type === 'COLOR' && d.colorData?.foreground === '#1a5fb4'))))
+    check('W2: headings carry NO fixed colour (a dark Wix theme would hide a dark brand colour); the site theme decides', heads.length === 3 && !JSON.stringify(dReq.draftPost.richContent).includes('COLOR'))
     check('W3: the lead label reads "In short"', JSON.stringify(dNodes.nodes[0]).includes('In short'))
     const plain = buildWixDraftRequest(dArticle, 'm-9', false)
     check('W4: without design (minimal) the body is exactly as before', JSON.stringify(plain.draftPost.richContent) === JSON.stringify(buildWixDraftRequest({ ...dArticle, wix_design: null }, 'm-9').draftPost.richContent) && !JSON.stringify(plain.draftPost.richContent).includes('COLOR') && !JSON.stringify(plain.draftPost.richContent).includes('BLOCKQUOTE'))
