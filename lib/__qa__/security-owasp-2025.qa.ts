@@ -194,14 +194,15 @@ function main() {
   //   sharp         0.35.5  — librsvg CVE-2026-96889 in the bundled libvips
   //   nodemailer    10.5.0  — TLS verification bypass on OAuth2 token fetch,
   //                           header injection, parser DoS
-  //   dompurify     3.4.17  — SAFE_FOR_TEMPLATES/IN_PLACE bypasses (pulled in
+  //   ws            8.23.1  — memory-exhaustion DoS via unbounded pong replies
+  //   dompurify     3.5.1   — SAFE_FOR_TEMPLATES/IN_PLACE bypasses (pulled in
   //                           by jspdf, so it is pinned through `overrides`)
   //   source-map-js 1.2.2   — event-loop DoS (pinned through `overrides`)
   const FLOORS: Record<string, [number, number, number]> = {
     next: [16, 4, 6], 'sanitize-html': [2, 18, 1], sharp: [0, 35, 5], nodemailer: [10, 5, 0],
   }
   const OVERRIDE_FLOORS: Record<string, [number, number, number]> = {
-    dompurify: [3, 4, 17], 'source-map-js': [1, 2, 2],
+    dompurify: [3, 5, 1], 'source-map-js': [1, 2, 2], ws: [8, 23, 1],
   }
   const pkg = JSON.parse(read('package.json')) as {
     dependencies: Record<string, string>
