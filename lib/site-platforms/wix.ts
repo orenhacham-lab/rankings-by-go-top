@@ -311,7 +311,7 @@ export function buildWixDraftRequest(article: SitePublishArticle, memberId: stri
   if (article.meta_description) tags.push({ type: 'meta', props: { name: 'description', content: article.meta_description } })
   const draftPost: Record<string, unknown> = {
     title: String(article.title ?? '').slice(0, 200),
-    richContent: design ? htmlToRicos(wixDesignHtml(article.content_html ?? '', design), design.color) : htmlToRicos(article.content_html ?? ''),
+    richContent: design ? htmlToRicos(wixDesignHtml(article.content_html ?? '', design)) : htmlToRicos(article.content_html ?? ''),
   }
   if (article.excerpt) draftPost.excerpt = article.excerpt.slice(0, 500)
   if (article.slug) draftPost.seoSlug = article.slug.slice(0, 100)

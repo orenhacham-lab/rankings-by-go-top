@@ -350,7 +350,7 @@ async function main() {
     const dTypes = dNodes.nodes.map((n) => n.type).join(',')
     check('W1: lead becomes a quote block, takeaways a bullet list, no HTML node', dTypes.startsWith('BLOCKQUOTE,PARAGRAPH,BULLETED_LIST,HEADING') && !dTypes.includes('HTML'), dTypes)
     const heads = dNodes.nodes.filter((n) => n.type === 'HEADING')
-    check('W2: headings carry the brand colour as a native text colour', heads.length === 3 && heads.every((h) => h.nodes.every((c) => c.textData?.decorations.some((d) => d.type === 'COLOR' && d.colorData?.foreground === '#1a5fb4'))))
+    check('W2: headings carry NO fixed colour (a dark Wix theme would hide a dark brand colour); the site theme decides', heads.length === 3 && !JSON.stringify(dReq.draftPost.richContent).includes('COLOR'))
     check('W3: the lead label reads "In short"', JSON.stringify(dNodes.nodes[0]).includes('In short'))
     const plain = buildWixDraftRequest(dArticle, 'm-9', false)
     check('W4: without design (minimal) the body is exactly as before', JSON.stringify(plain.draftPost.richContent) === JSON.stringify(buildWixDraftRequest({ ...dArticle, wix_design: null }, 'm-9').draftPost.richContent) && !JSON.stringify(plain.draftPost.richContent).includes('COLOR') && !JSON.stringify(plain.draftPost.richContent).includes('BLOCKQUOTE'))
