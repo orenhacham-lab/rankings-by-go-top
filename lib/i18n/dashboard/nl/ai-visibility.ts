@@ -204,7 +204,7 @@ export const aiVisibilityNl: DeepPartial<DashboardDictionary> = {
       siteIdHint: 'Die staat in het adres van het Wix-dashboard, direct na /dashboard/.',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'API-sleutel',
-      apiKeyHint: 'Maak hem in uw Wix-account onder API Keys, met de rechten voor de blog. Hij wordt versleuteld opgeslagen en nooit meer getoond.',
+      apiKeyHint: 'Maak hem in uw Wix-account onder API Keys, met de rechten voor de blog, plus Manage Media Manager (voor de artikelafbeelding) en leesrechten voor Members. Hij wordt versleuteld opgeslagen en nooit meer getoond.',
       test: 'Verbinding testen',
       testing: 'De test loopt …',
       testOk: 'De verbinding werkt. We hebben de blog op de website gevonden.',

@@ -198,7 +198,7 @@ export const aiVisibilityPtBR: DeepPartial<DashboardDictionary> = {
       siteIdHint: 'Fica no endereço do seu painel da Wix, logo depois de /dashboard/.',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'Chave de API',
-      apiKeyHint: 'Crie-a na sua conta da Wix, em API Keys, com permissões de blog. Ela é salva criptografada e não é exibida novamente.',
+      apiKeyHint: 'Crie-a na sua conta da Wix, em API Keys, com permissões de blog, mais Manage Media Manager (para a imagem do artigo) e leitura de Members. Ela é salva criptografada e não é exibida novamente.',
       test: 'Testar a conexão',
       testing: 'Testando…',
       testOk: 'A conexão funciona. Encontramos o blog no seu site.',

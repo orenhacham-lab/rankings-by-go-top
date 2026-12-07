@@ -212,7 +212,7 @@ export const aiVisibilityKo: DeepPartial<DashboardDictionary> = {
       siteIdHint: 'Wix 대시보드 주소의 /dashboard/ 바로 뒤에 있습니다.',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'API 키',
-      apiKeyHint: 'Wix 계정의 API Keys 항목에서 블로그 권한으로 만들어 주세요. 암호화해 저장하며 다시는 보여 드리지 않습니다.',
+      apiKeyHint: 'Wix 계정의 API Keys 항목에서 블로그 권한에 더해 Manage Media Manager(글 이미지용)와 Members 읽기 권한으로 만들어 주세요. 암호화해 저장하며 다시는 보여 드리지 않습니다.',
       test: '연결 테스트',
       testing: '테스트 중 …',
       testOk: '연결이 정상입니다. 사이트에서 블로그를 찾았습니다.',

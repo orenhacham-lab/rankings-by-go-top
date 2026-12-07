@@ -6284,7 +6284,7 @@ export const dashboardEn = {
       siteIdHint: 'It is in your Wix dashboard address, right after /dashboard/.',
       siteIdPlaceholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
       apiKey: 'API key',
-      apiKeyHint: 'Create it in your Wix account under API Keys, with blog permissions. Stored encrypted and never shown again.',
+      apiKeyHint: 'Create it in your Wix account under API Keys, with blog permissions, plus Manage Media Manager (for the article image) and read access to Members. Stored encrypted and never shown again.',
       test: 'Test connection',
       testing: 'Testing…',
       testOk: 'Connection works. We found the blog on your site.',
