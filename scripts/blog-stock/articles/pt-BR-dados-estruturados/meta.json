@@ -1,0 +1,16 @@
+{
+ "locale": "pt-BR",
+ "slug": "dados-estruturados-seo-schema-org-guia",
+ "primaryKeyword": "dados estruturados",
+ "secondaryKeywords": [
+  "schema markup",
+  "schema.org",
+  "json-ld",
+  "rich snippets"
+ ],
+ "title": "Dados estruturados para SEO: guia de Schema.org para pequenas empresas",
+ "excerpt": "Dados estruturados descrevem sua página em um formato que buscadores e sistemas de IA entendem sem adivinhar. Este guia explica JSON-LD e Schema.org, quais tipos usar e como testar.",
+ "metaTitle": "Dados estruturados e Schema.org: guia prático",
+ "metaDescription": "O que são dados estruturados, como funcionam JSON-LD e Schema.org, quais tipos usar em uma empresa local ou loja virtual e como testar a marcação sem saber programar.",
+ "motif": "serp"
+}

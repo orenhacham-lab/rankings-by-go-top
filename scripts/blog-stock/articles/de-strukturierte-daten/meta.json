@@ -1,0 +1,16 @@
+{
+ "locale": "de",
+ "slug": "strukturierte-daten-seo-schema-org",
+ "primaryKeyword": "strukturierte daten",
+ "secondaryKeywords": [
+  "schema.org",
+  "schema markup",
+  "rich snippets",
+  "json-ld"
+ ],
+ "title": "Strukturierte Daten für SEO: Schema.org verständlich erklärt, mit Praxisbeispielen",
+ "excerpt": "Strukturierte Daten helfen Suchmaschinen und KI-Systemen, Ihre Inhalte richtig einzuordnen. Dieser Leitfaden erklärt Schema.org und JSON-LD, welche Auszeichnungen sich für kleine Unternehmen lohnen und wie Sie sie testen.",
+ "metaTitle": "Strukturierte Daten und Schema.org einfach erklärt",
+ "metaDescription": "Was strukturierte Daten sind, wie JSON-LD und Schema.org funktionieren, welche Typen für lokale Unternehmen sinnvoll sind und wie Sie die Auszeichnung testen, ohne Programmierkenntnisse.",
+ "motif": "serp"
+}
