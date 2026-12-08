@@ -1,0 +1,16 @@
+{
+ "locale": "pl",
+ "slug": "szybkosc-strony-jak-zmierzyc-i-przyspieszyc",
+ "primaryKeyword": "szybkość strony",
+ "secondaryKeywords": [
+  "test szybkości strony",
+  "pagespeed insights",
+  "core web vitals",
+  "jak przyspieszyć stronę"
+ ],
+ "title": "Szybkość strony: jak ją zmierzyć, przeczytać raport i przyspieszyć stronę",
+ "excerpt": "Wolna strona zniechęca odwiedzających i utrudnia pracę wyszukiwarkom. Poradnik pokazuje, jak zmierzyć szybkość, jak czytać raport PageSpeed Insights, co zwykle spowalnia strony firmowe i od czego zacząć poprawki.",
+ "metaTitle": "Szybkość strony: jak zmierzyć i przyspieszyć",
+ "metaDescription": "Jak zmierzyć szybkość strony, zrozumieć raport PageSpeed Insights i Core Web Vitals oraz wprowadzić poprawki zaczynając od obrazów, skryptów i hostingu, bez pogoni za idealnym wynikiem.",
+ "motif": "serp"
+}

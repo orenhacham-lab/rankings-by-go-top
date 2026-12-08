@@ -1,0 +1,16 @@
+{
+ "locale": "pl",
+ "slug": "dane-strukturalne-schema-org-poradnik-dla-firm",
+ "primaryKeyword": "dane strukturalne",
+ "secondaryKeywords": [
+  "schema.org",
+  "znaczniki schema",
+  "json-ld",
+  "rozszerzone wyniki wyszukiwania"
+ ],
+ "title": "Dane strukturalne i Schema.org: do czego służą i jak je wdrożyć na stronie firmy",
+ "excerpt": "Dane strukturalne opisują zawartość strony w formacie, który wyszukiwarki czytają wprost. Poradnik wyjaśnia, czym jest Schema.org, jakie znaczniki przydadzą się małej firmie, jak je dodać i przetestować oraz jakich błędów unikać.",
+ "metaTitle": "Dane strukturalne i Schema.org: poradnik dla firm",
+ "metaDescription": "Dane strukturalne i Schema.org po ludzku: do czego służą, które znaczniki wybrać dla małej firmy, jak dodać je w formacie JSON-LD, jak je przetestować i czego unikać.",
+ "motif": "ai"
+}

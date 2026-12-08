@@ -1,0 +1,16 @@
+{
+ "locale": "ko",
+ "slug": "website-speed-test-and-improvement-guide",
+ "primaryKeyword": "사이트 속도 측정",
+ "secondaryKeywords": [
+  "웹사이트 속도 측정",
+  "페이지 속도 개선",
+  "코어 웹 바이탈",
+  "pagespeed insights"
+ ],
+ "title": "사이트 속도 측정과 개선 가이드: 리포트 읽는 법과 먼저 손볼 부분",
+ "excerpt": "느린 사이트는 방문자를 놓치고 검색엔진의 일도 어렵게 만듭니다. 사이트 속도를 측정하는 방법, PageSpeed Insights 리포트 읽는 법, 작은 사업체 사이트를 느리게 만드는 흔한 원인과 개선 순서를 정리했습니다.",
+ "metaTitle": "사이트 속도 측정과 개선: 리포트 읽는 법",
+ "metaDescription": "웹사이트 속도를 측정하고 PageSpeed Insights와 코어 웹 바이탈 리포트를 이해한 뒤, 이미지와 스크립트, 호스팅부터 차근차근 개선하는 방법을 소규모 사업체 기준으로 설명합니다.",
+ "motif": "serp"
+}
