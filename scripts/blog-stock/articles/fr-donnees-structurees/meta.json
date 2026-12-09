@@ -1,0 +1,16 @@
+{
+ "locale": "fr",
+ "slug": "donnees-structurees-schema-org-guide-pme",
+ "primaryKeyword": "données structurées",
+ "secondaryKeywords": [
+  "schema.org",
+  "balisage schema",
+  "rich snippets",
+  "json-ld"
+ ],
+ "title": "Données structurées et Schema.org : à quoi elles servent et comment les utiliser",
+ "excerpt": "Les données structurées décrivent le contenu d’une page dans un format que les moteurs de recherche lisent directement. Ce guide explique ce qu’est Schema.org, quels types de balisage conviennent à une PME, comment les ajouter et les tester.",
+ "metaTitle": "Données structurées et Schema.org : guide pour PME",
+ "metaDescription": "Comprenez les données structurées et Schema.org : à quoi elles servent, quels balisages choisir pour une PME, comment les ajouter en JSON-LD, les tester et éviter les erreurs courantes.",
+ "motif": "ai"
+}
