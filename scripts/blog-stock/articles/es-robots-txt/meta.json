@@ -1,0 +1,16 @@
+{
+ "locale": "es",
+ "slug": "robots-txt-que-es-y-como-configurarlo-guia-para-negocios",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "archivo robots.txt",
+  "qué es robots.txt",
+  "bloquear páginas en google",
+  "ejemplo de robots.txt"
+ ],
+ "title": "Robots.txt: qué es, cómo configurarlo y qué errores evitar",
+ "excerpt": "El archivo robots.txt indica a los rastreadores qué partes de tu web pueden visitar. Esta guía explica qué hace, qué no hace, cómo escribir reglas seguras y cómo comprobarlas antes de que causen un problema.",
+ "metaTitle": "Robots.txt: qué es y cómo configurarlo bien",
+ "metaDescription": "Qué es el archivo robots.txt, cómo escribir reglas sencillas, en qué se diferencia de la etiqueta noindex, cómo probarlo en Google Search Console y qué errores pueden ocultar toda tu web.",
+ "motif": "serp"
+}
