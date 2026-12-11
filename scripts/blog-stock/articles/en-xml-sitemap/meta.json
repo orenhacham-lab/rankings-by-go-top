@@ -1,0 +1,16 @@
+{
+ "locale": "en",
+ "slug": "xml-sitemap-guide-how-to-create-and-submit",
+ "primaryKeyword": "xml sitemap",
+ "secondaryKeywords": [
+  "sitemap generator",
+  "google sitemap",
+  "submit sitemap to google",
+  "sitemap.xml"
+ ],
+ "title": "XML Sitemap Guide: How to Create One, Submit It to Google and Keep It Clean",
+ "excerpt": "An XML sitemap is a list of the pages you want search engines to find. This guide explains what it does and does not do, how to create one, how to submit it in Google Search Console and how to keep it accurate over time.",
+ "metaTitle": "XML Sitemap Guide: Create, Submit and Maintain",
+ "metaDescription": "What an XML sitemap is, how to create one with your CMS or a generator, how to submit it in Google Search Console and how to keep the file clean so search engines can trust it.",
+ "motif": "serp"
+}
