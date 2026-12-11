@@ -1,0 +1,16 @@
+{
+ "locale": "pl",
+ "slug": "indeksowanie-strony-w-google-jak-sprawdzic-i-przyspieszyc",
+ "primaryKeyword": "indeksowanie strony w google",
+ "secondaryKeywords": [
+  "jak zaindeksować stronę",
+  "strona nie jest zindeksowana",
+  "google search console indeksowanie",
+  "dodanie strony do google"
+ ],
+ "title": "Indeksowanie strony w Google: jak sprawdzić, czy podstrony są w indeksie, i co zrobić, gdy ich nie ma",
+ "excerpt": "Strona, której nie ma w indeksie Google, nie może pojawić się w wynikach wyszukiwania. Poradnik pokazuje, jak sprawdzić indeksowanie, co oznaczają komunikaty w Search Console i jak usunąć najczęstsze przyczyny.",
+ "metaTitle": "Indeksowanie strony w Google: sprawdzanie i poprawa",
+ "metaDescription": "Jak sprawdzić, czy podstrona jest zindeksowana przez Google, co znaczą statusy w Search Console, dlaczego część stron zostaje poza indeksem i jak pomóc Google je znaleźć.",
+ "motif": "serp"
+}

@@ -1,0 +1,16 @@
+{
+ "locale": "fr",
+ "slug": "indexation-google-comment-verifier-et-accelerer",
+ "primaryKeyword": "indexation google",
+ "secondaryKeywords": [
+  "indexer un site sur google",
+  "page non indexée",
+  "google search console indexation",
+  "explorée non indexée"
+ ],
+ "title": "Indexation Google : comment vérifier que vos pages sont indexées et que faire si elles ne le sont pas",
+ "excerpt": "Une page absente de l’index de Google ne peut pas apparaître dans les résultats. Ce guide explique comment vérifier l’indexation, comprendre les statuts de la Search Console et corriger les causes les plus courantes.",
+ "metaTitle": "Indexation Google : vérifier, corriger, accélérer",
+ "metaDescription": "Comment vérifier si une page est indexée par Google, que signifient les statuts de la Search Console, pourquoi certaines pages restent exclues et comment aider Google à les découvrir.",
+ "motif": "serp"
+}
