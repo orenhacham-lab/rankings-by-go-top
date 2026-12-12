@@ -13,6 +13,9 @@ name: Automation pass
 # Schedule: enabled at cut-over, once a manual run has been checked.
 on:
   workflow_dispatch:
+  # TEMPORARY: lets the first run happen from this branch; removed before merge.
+  push:
+    branches: ['claude/automation-offvercel-*']
   # schedule:
   #   - cron: '15 * * * *'
 
