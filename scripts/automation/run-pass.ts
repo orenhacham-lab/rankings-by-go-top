@@ -22,6 +22,8 @@ async function main() {
   for (const k of ['ENABLE_CONTENT', 'ENABLE_CONTENT_AUTOMATION', 'VERCEL_ENV']) {
     console.log('[automation-runner] env', k, 'len' + String(process.env[k]?.length) + ' first2code ' + String(process.env[k]?.charCodeAt(0)))
   }
+  const placeholders = Object.keys(process.env).filter((k) => /^\[[A-Za-z ]+\]$/.test(process.env[k] ?? '')).sort()
+  console.log('[automation-runner] placeholder-valued variables', placeholders.length, placeholders.join(','))
   const { GET } = await import('../../app/api/content/automation/cron/route')
   const res = await GET(
     new Request('https://runner.invalid/api/content/automation/cron', {
