@@ -18,6 +18,10 @@ import { drainAfter } from './next-server-shim'
 async function main() {
   const secret = process.env.CRON_SECRET
   if (!secret) throw new Error('CRON_SECRET is not set')
+  // Flags only (true/false/unset), never a value.
+  for (const k of ['ENABLE_CONTENT', 'ENABLE_CONTENT_AUTOMATION', 'VERCEL_ENV']) {
+    console.log('[automation-runner] env', k, process.env[k] === undefined ? 'unset' : process.env[k] === 'true' ? 'true' : process.env[k] === 'production' ? 'production' : 'set')
+  }
   const { GET } = await import('../../app/api/content/automation/cron/route')
   const res = await GET(
     new Request('https://runner.invalid/api/content/automation/cron', {

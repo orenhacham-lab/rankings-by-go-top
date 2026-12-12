@@ -19,7 +19,9 @@ for (const raw of readFileSync(file, 'utf8').split('\n')) {
     value = value.slice(1, -1).replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\')
   }
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || value === '') continue
-  for (const part of value.split('\n')) if (part) console.log(`::add-mask::${part}`)
+  // Short values (flags such as "true", numbers) are not secrets, and masking them would blank
+  // every occurrence of the same characters in the log.
+  for (const part of value.split('\n')) if (part.length >= 8) console.log(`::add-mask::${part}`)
   appendFileSync(out, `${key}<<__GT_EOF__\n${value}\n__GT_EOF__\n`)
   count++
 }
