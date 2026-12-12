@@ -1,0 +1,16 @@
+{
+ "locale": "es",
+ "slug": "etiqueta-canonical-y-contenido-duplicado-guia-para-negocios",
+ "primaryKeyword": "etiqueta canonical",
+ "secondaryKeywords": [
+  "contenido duplicado",
+  "rel canonical",
+  "url canónica",
+  "páginas duplicadas seo"
+ ],
+ "title": "Etiqueta canonical y contenido duplicado: qué son y cómo solucionarlos",
+ "excerpt": "Varias direcciones pueden mostrar la misma página y el buscador tiene que elegir una. Esta guía explica qué es el contenido duplicado, cómo la etiqueta canonical señala la versión preferida y los errores que la anulan.",
+ "metaTitle": "Etiqueta canonical y contenido duplicado: guía práctica",
+ "metaDescription": "Aprende qué es el contenido duplicado, cómo la etiqueta canonical indica a Google qué página preferir, cuándo usar una redirección y cómo comprobar tu sitio sin romper nada.",
+ "motif": "serp"
+}

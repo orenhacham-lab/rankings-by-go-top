@@ -1,0 +1,16 @@
+{
+ "locale": "de",
+ "slug": "canonical-tag-und-duplicate-content-erklaert-ursachen-und-loesungen",
+ "primaryKeyword": "canonical tag",
+ "secondaryKeywords": [
+  "duplicate content",
+  "doppelte inhalte",
+  "rel canonical",
+  "kanonische url"
+ ],
+ "title": "Canonical-Tag und Duplicate Content: Ursachen, Folgen und Lösungen",
+ "excerpt": "Dieselbe Seite ist oft unter mehreren Adressen erreichbar, und die Suchmaschine muss eine auswählen. Der Leitfaden erklärt, was doppelte Inhalte sind, wie der Canonical-Tag die bevorzugte Version nennt und welche Fehler ihn aushebeln.",
+ "metaTitle": "Canonical-Tag und Duplicate Content: Leitfaden",
+ "metaDescription": "Erfahren Sie, was Duplicate Content ist, wie der Canonical-Tag Google die bevorzugte Seite nennt, wann eine Weiterleitung besser ist und wie Sie Ihre Website prüfen, ohne etwas zu beschädigen.",
+ "motif": "serp"
+}

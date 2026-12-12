@@ -1,0 +1,17 @@
+{
+ "locale": "he",
+ "slug": "robots-txt-and-sitemap-guide-for-business-owners",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "קובץ robots",
+  "מפת אתר",
+  "sitemap xml",
+  "חסימת עמודים בגוגל",
+  "סריקת אתר"
+ ],
+ "title": "robots.txt ומפת אתר: מדריך לבעלי עסקים",
+ "excerpt": "שני קבצים קטנים קובעים איך גוגל סורק את האתר שלכם: robots.txt אומר לאן לא להיכנס, ומפת האתר מצביעה על העמודים החשובים. המדריך מסביר מה כל קובץ עושה, איך בודקים אותם ואילו טעויות מסתירות אתר שלם.",
+ "metaTitle": "robots.txt ומפת אתר: מדריך מעשי לבעלי עסקים",
+ "metaDescription": "מה זה robots.txt ומה זו מפת אתר, במה הם שונים מתג noindex, איך כותבים כללים בטוחים, איך מגישים מפה ב-Search Console ואילו טעויות עלולות להעלים אתר מגוגל.",
+ "motif": "serp"
+}

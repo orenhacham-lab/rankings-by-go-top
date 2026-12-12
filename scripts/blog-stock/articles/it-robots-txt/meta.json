@@ -1,0 +1,16 @@
+{
+ "locale": "it",
+ "slug": "robots-txt-a-cosa-serve-e-come-configurarlo-senza-rischi",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "file robots txt",
+  "cos’è robots.txt",
+  "bloccare pagine su google",
+  "sitemap e robots"
+ ],
+ "title": "Robots.txt: a cosa serve e come configurarlo senza rischi",
+ "excerpt": "Il file robots.txt dice ai crawler quali parti del sito possono visitare. Questa guida spiega cosa può e non può fare, come scrivere regole sicure e come testarle prima che un errore nasconda l’intero sito.",
+ "metaTitle": "Robots.txt: cos’è, come scriverlo e gli errori da evitare",
+ "metaDescription": "Scopri a cosa serve il file robots.txt, come scrivere regole semplici, la differenza con il tag noindex, come testarlo in Google Search Console e quali errori possono nascondere un intero sito.",
+ "motif": "serp"
+}

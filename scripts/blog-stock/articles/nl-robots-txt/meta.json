@@ -1,0 +1,16 @@
+{
+ "locale": "nl",
+ "slug": "robots-txt-uitgelegd-wat-het-doet-en-hoe-u-het-veilig-instelt",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "robots txt bestand",
+  "wat is robots.txt",
+  "pagina’s blokkeren in google",
+  "sitemap en robots"
+ ],
+ "title": "Robots.txt uitgelegd: wat het doet en hoe u het veilig instelt",
+ "excerpt": "Het robots.txt-bestand vertelt zoekrobots welke delen van uw website ze mogen bezoeken. Deze gids legt uit wat het wel en niet kan, hoe u veilige regels schrijft en hoe u test voordat een fout uw hele site verbergt.",
+ "metaTitle": "Robots.txt: wat het is en hoe u het veilig instelt",
+ "metaDescription": "Leer wat een robots.txt-bestand doet, hoe u eenvoudige regels schrijft, wat het verschil is met de noindex-tag, hoe u test in Google Search Console en welke fouten een hele site kunnen verbergen.",
+ "motif": "serp"
+}

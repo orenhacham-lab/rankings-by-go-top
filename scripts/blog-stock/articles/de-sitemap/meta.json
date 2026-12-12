@@ -1,0 +1,16 @@
+{
+ "locale": "de",
+ "slug": "xml-sitemap-leitfaden-erstellen-einreichen-und-pflegen",
+ "primaryKeyword": "xml sitemap",
+ "secondaryKeywords": [
+  "sitemap erstellen",
+  "sitemap einreichen",
+  "sitemap.xml",
+  "search console sitemap"
+ ],
+ "title": "XML-Sitemap: So erstellen, einreichen und pflegen Sie sie richtig",
+ "excerpt": "Eine Sitemap listet die Seiten auf, die Suchmaschinen finden sollen. Dieser Leitfaden erklärt, was sie leistet und was nicht, welche Adressen hineingehören, wie Sie sie in der Search Console einreichen und welche Fehler sie entwerten.",
+ "metaTitle": "XML-Sitemap erstellen, einreichen und pflegen: Leitfaden",
+ "metaDescription": "Erfahren Sie, was eine XML-Sitemap ist, welche Seiten hineingehören, wie Sie sie in der Google Search Console einreichen, wie sie mit robots.txt zusammenspielt und welche Fehler Sie vermeiden sollten.",
+ "motif": "serp"
+}

@@ -1,0 +1,16 @@
+{
+ "locale": "en",
+ "slug": "canonical-tags-and-duplicate-content-what-they-are-and-how-to-fix-them",
+ "primaryKeyword": "canonical tag",
+ "secondaryKeywords": [
+  "duplicate content",
+  "rel canonical",
+  "canonical url",
+  "duplicate pages seo"
+ ],
+ "title": "Canonical Tags and Duplicate Content: What They Are and How to Fix Them",
+ "excerpt": "Several web addresses can show the same page, and search engines have to pick one. This guide explains duplicate content, how a canonical tag points to the preferred version and the mistakes that quietly undo it.",
+ "metaTitle": "Canonical Tags and Duplicate Content Explained",
+ "metaDescription": "Learn what duplicate content is, how a canonical tag tells Google which page to prefer, when to use a redirect instead and how to check your canonicals without breaking your site.",
+ "motif": "serp"
+}

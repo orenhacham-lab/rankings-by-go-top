@@ -1,0 +1,16 @@
+{
+ "locale": "pl",
+ "slug": "robots-txt-do-czego-sluzy-i-jak-go-bezpiecznie-skonfigurowac",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "plik robots txt",
+  "co to jest robots.txt",
+  "blokowanie stron w google",
+  "sitemap i robots"
+ ],
+ "title": "Robots.txt: do czego służy i jak go bezpiecznie skonfigurować",
+ "excerpt": "Plik robots.txt mówi robotom wyszukiwarek, które części strony mogą odwiedzać. Poradnik wyjaśnia, co plik potrafi i czego nie potrafi, jak pisać bezpieczne reguły i jak je testować, zanim błąd ukryje całą witrynę.",
+ "metaTitle": "Robots.txt: co to jest i jak go skonfigurować",
+ "metaDescription": "Dowiedz się, do czego służy plik robots.txt, jak pisać proste reguły, czym różni się od znacznika noindex, jak go testować w Google Search Console i jakie błędy mogą ukryć całą witrynę.",
+ "motif": "serp"
+}

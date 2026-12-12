@@ -1,0 +1,16 @@
+{
+ "locale": "ja",
+ "slug": "robots-txt-guide-for-business-sites",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "robots.txt 書き方",
+  "robots.txt とは",
+  "クロール 制御",
+  "noindex 違い"
+ ],
+ "title": "robots.txtとは？書き方・noindexとの違い・設定ミスを防ぐ確認方法",
+ "excerpt": "robots.txtは、検索エンジンのクローラーにサイトのどこを巡回してよいかを伝える小さなファイルです。できること、できないこと、安全な書き方、公開前の確認方法を、事業者向けに整理しました。",
+ "metaTitle": "robots.txtの書き方とnoindexとの違い",
+ "metaDescription": "robots.txtとは何か、基本の書き方、noindexとの違い、Google Search Consoleでの確認方法、サイト全体を検索から消してしまう設定ミスの防ぎ方を、事業者向けにわかりやすく解説します。",
+ "motif": "serp"
+}
