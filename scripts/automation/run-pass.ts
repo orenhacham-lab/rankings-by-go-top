@@ -20,7 +20,7 @@ async function main() {
   if (!secret) throw new Error('CRON_SECRET is not set')
   // Flags only (true/false/unset), never a value.
   for (const k of ['ENABLE_CONTENT', 'ENABLE_CONTENT_AUTOMATION', 'VERCEL_ENV']) {
-    console.log('[automation-runner] env', k, process.env[k] === undefined ? 'unset' : process.env[k] === 'true' ? 'true' : process.env[k] === 'production' ? 'production' : 'set')
+    console.log('[automation-runner] env', k, k === 'VERCEL_ENV' ? 'len' + String(process.env[k]?.length) : JSON.stringify(process.env[k]))
   }
   const { GET } = await import('../../app/api/content/automation/cron/route')
   const res = await GET(
