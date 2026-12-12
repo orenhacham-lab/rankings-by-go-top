@@ -1,0 +1,49 @@
+name: Automation pass
+
+# Runs the content-automation pass OUTSIDE Vercel (scripts/automation/run-pass.ts).
+# It calls the same route handler as /api/content/automation/cron, so nothing is
+# duplicated, and the hourly claim in lib/content/automation/pass-gate.ts still
+# decides which caller runs a given hour.
+#
+# Needs ONE repository secret: VERCEL_TOKEN (a Vercel access token for the team).
+# Production variables are pulled with it at run time, so no other secret is
+# copied by hand. The repository is public: the pulled values are masked first
+# (scripts/automation/export-env.mjs) and the job never prints them.
+#
+# Schedule: enabled at cut-over, once a manual run has been checked.
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '15 * * * *'
+
+concurrency: automation-pass
+
+permissions:
+  contents: read
+
+jobs:
+  pass:
+    if: github.repository == 'orenhacham-lab/rankings-by-go-top'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Pull production variables (masked)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p .vercel
+          echo '{"projectId":"prj_ScaRKNPGBFmvAbiqqpi9o9Ew1QXg","orgId":"team_17MAi6RPwIGabHbftYT7xuSY"}' > .vercel/project.json
+          npx --yes vercel@39.4.2 env pull "$RUNNER_TEMP/prod.env" --environment=production --yes --token "$VERCEL_TOKEN" > /dev/null
+          node scripts/automation/export-env.mjs "$RUNNER_TEMP/prod.env"
+          rm -f "$RUNNER_TEMP/prod.env"
+      - name: Run one pass
+        env:
+          VERCEL_ENV: production
+        run: npx tsx --tsconfig tsconfig.automation.json scripts/automation/run-pass.ts
