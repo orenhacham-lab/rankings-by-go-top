@@ -1,0 +1,16 @@
+{
+ "locale": "pl",
+ "slug": "mapa-strony-xml-jak-utworzyc-zglosic-w-google-i-utrzymac-porzadek",
+ "primaryKeyword": "mapa strony xml",
+ "secondaryKeywords": [
+  "sitemap xml",
+  "jak zgłosić sitemap do google",
+  "sitemap.xml",
+  "generator mapy strony"
+ ],
+ "title": "Mapa strony XML: jak ją utworzyć, zgłosić w Google i utrzymać w porządku",
+ "excerpt": "Mapa strony XML to lista podstron, które wyszukiwarki mają znaleźć. Poradnik wyjaśnia, co mapa robi, a czego nie, jak ją utworzyć, jak zgłosić w Google Search Console i jak zadbać, by była aktualna.",
+ "metaTitle": "Mapa strony XML: tworzenie, zgłaszanie i porządek",
+ "metaDescription": "Czym jest mapa strony XML, jak ją utworzyć w CMS lub generatorem, jak zgłosić w Google Search Console i jak utrzymać plik w porządku, aby wyszukiwarki mogły mu ufać.",
+ "motif": "serp"
+}

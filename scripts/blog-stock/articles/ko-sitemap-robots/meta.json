@@ -1,0 +1,16 @@
+{
+ "locale": "ko",
+ "slug": "xml-sitemap-and-robots-txt-guide-for-business-sites",
+ "primaryKeyword": "사이트맵",
+ "secondaryKeywords": [
+  "xml 사이트맵",
+  "robots.txt",
+  "사이트맵 제출",
+  "서치콘솔 사이트맵"
+ ],
+ "title": "사이트맵과 robots.txt 가이드: 검색엔진에 보여 줄 페이지와 건너뛸 페이지를 알려 주는 방법",
+ "excerpt": "XML 사이트맵은 찾아 주길 바라는 페이지의 목록이고, robots.txt는 방문하지 말아 달라는 요청입니다. 이 글에서는 두 파일의 역할, 만드는 방법, 구글 서치콘솔에 제출하는 방법, 흔한 실수를 설명합니다.",
+ "metaTitle": "사이트맵과 robots.txt 가이드: 만들기와 제출",
+ "metaDescription": "XML 사이트맵과 robots.txt의 역할 차이, 만드는 방법, 구글 서치콘솔 제출 방법, noindex와의 차이, 사이트 전체를 숨길 수 있는 실수와 점검 방법을 사업 사이트 운영자 눈높이에서 설명합니다.",
+ "motif": "serp"
+}

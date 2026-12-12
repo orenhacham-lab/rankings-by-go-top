@@ -1,0 +1,16 @@
+{
+ "locale": "en",
+ "slug": "robots-txt-guide-what-it-does-and-how-to-write-one",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "robots txt file",
+  "what is robots.txt",
+  "robots.txt example",
+  "block pages from google"
+ ],
+ "title": "Robots.txt Guide: What It Does, How to Write One and the Mistakes to Avoid",
+ "excerpt": "A robots.txt file tells search engine crawlers which parts of your site they may visit. This guide explains what it can and cannot do, how to write a safe one, and how to test it before it causes damage.",
+ "metaTitle": "Robots.txt Guide: What It Is and How to Write One",
+ "metaDescription": "Learn what a robots.txt file does, how to write simple rules, how it differs from a noindex tag, how to test it in Google Search Console and which mistakes can hide your whole site.",
+ "motif": "serp"
+}

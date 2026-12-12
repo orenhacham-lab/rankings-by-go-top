@@ -1,0 +1,16 @@
+{
+ "locale": "de",
+ "slug": "robots-txt-leitfaden-was-die-datei-kann-und-wie-sie-sie-schreiben",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "robots.txt datei",
+  "robots txt erstellen",
+  "seiten für google sperren",
+  "robots.txt beispiel"
+ ],
+ "title": "Robots.txt: Was die Datei kann, wie Sie sie schreiben und welche Fehler Sie vermeiden",
+ "excerpt": "Die Datei robots.txt sagt Crawlern, welche Teile Ihrer Website sie besuchen dürfen. Der Leitfaden erklärt, was sie leistet und was nicht, wie Sie sichere Regeln schreiben und wie Sie diese vorab testen.",
+ "metaTitle": "Robots.txt: Leitfaden zu Aufbau und Fehlern",
+ "metaDescription": "Was die Datei robots.txt bewirkt, wie Sie einfache Regeln schreiben, wie sie sich vom noindex-Tag unterscheidet, wie Sie sie in der Google Search Console testen und welche Fehler eine ganze Website verbergen können.",
+ "motif": "serp"
+}

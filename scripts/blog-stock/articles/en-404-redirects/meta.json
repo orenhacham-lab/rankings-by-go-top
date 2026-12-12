@@ -1,0 +1,16 @@
+{
+ "locale": "en",
+ "slug": "broken-pages-404-errors-and-redirects-what-to-do",
+ "primaryKeyword": "broken links and redirects",
+ "secondaryKeywords": [
+  "page not found error",
+  "fix broken links",
+  "redirect old url",
+  "permanent redirect"
+ ],
+ "title": "Broken Pages and Redirects: How to Fix \"Page Not Found\" Errors Without Losing Visitors",
+ "excerpt": "A \"page not found\" error is not always a problem, but the wrong ones cost you visitors. This guide explains how to find broken pages, when to redirect them and when to leave them alone.",
+ "metaTitle": "Broken Pages and Redirects: Fixing Not Found Errors",
+ "metaDescription": "How to find broken links and pages that return a not found error, when a permanent redirect is the right fix, how to avoid redirect chains and what to check in Google Search Console.",
+ "motif": "serp"
+}

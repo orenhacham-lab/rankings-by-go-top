@@ -1,0 +1,16 @@
+{
+ "locale": "ja",
+ "slug": "sitemap-xml-guide-for-business-sites",
+ "primaryKeyword": "サイトマップ",
+ "secondaryKeywords": [
+  "XMLサイトマップ",
+  "サイトマップ 送信",
+  "sitemap.xml",
+  "サーチコンソール サイトマップ"
+ ],
+ "title": "XMLサイトマップの作り方と送信方法：検索エンジンにページを見つけてもらうための基本",
+ "excerpt": "XMLサイトマップは、検索エンジンに見つけてほしいページの一覧です。できることとできないこと、作り方、Google Search Consoleでの送信方法、正確に保つコツをやさしく解説します。",
+ "metaTitle": "XMLサイトマップの作り方・送信方法・管理",
+ "metaDescription": "XMLサイトマップとは何か、CMSや生成ツールでの作り方、Google Search Consoleでの送信手順、記載すべきページとそうでないページの見分け方、レポートの見方を初心者向けに解説します。",
+ "motif": "serp"
+}

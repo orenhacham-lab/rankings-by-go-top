@@ -1,0 +1,16 @@
+{
+ "locale": "ja",
+ "slug": "canonical-tag-duplicate-content-guide",
+ "primaryKeyword": "canonical",
+ "secondaryKeywords": [
+  "canonicalタグ",
+  "重複コンテンツ",
+  "正規化",
+  "URL正規化"
+ ],
+ "title": "canonicalタグの使い方と重複コンテンツ対策：同じ内容のページを正しく整理する方法",
+ "excerpt": "似たページが複数あると、検索エンジンはどれを表示すべきか迷います。canonicalタグの役割、書き方、使う場面、よくある間違いを、事業サイトの運営者向けにやさしく解説します。",
+ "metaTitle": "canonicalタグの使い方と重複コンテンツ対策",
+ "metaDescription": "canonicalタグとは何か、どんなときに使うか、301転送やnoindexとの違い、自己参照の書き方、ネットショップでの絞り込みページの扱い、確認方法をわかりやすく解説します。",
+ "motif": "serp"
+}
