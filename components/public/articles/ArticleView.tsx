@@ -22,6 +22,7 @@ import { withProductLinks } from '@/lib/articles/product-links'
 import { withInlineCta } from '@/lib/articles/inline-cta'
 import { splitArticleBlocks } from '@/lib/articles/widgets'
 import { readingMinutes } from '@/lib/articles/reading-time'
+import { memoizeRender } from '@/lib/articles/render-cache'
 import { resolveBillingMarket } from '@/lib/billing/server-market'
 import { INTL_LOCALE, localeHomeHref, type PublicLocale } from '@/lib/i18n/locales'
 
@@ -121,16 +122,24 @@ export async function ArticleView({
   // database: a bare address is linked only when it could be real, a term the
   // article used for one of our pages becomes a link to that page, and every
   // link is re-asked for its attributes.
-  const { html, headings } = withHeadingIds(
-    repairBodyLinks(withProductLinks(linkifyBareUrls(sanitizePublicArticleHtml(article.content)), locale)),
+  // This text pipeline is pure for a given row, so a warm instance reuses it
+  // (lib/articles/render-cache.ts); the visitor's currency below is still read
+  // on every request.
+  const { headings, blocks, hasCta, authorBoxBefore, minutes } = memoizeRender(
+    [locale, section, slug, article.updated_at, article.content?.length, article.title],
+    () => {
+      const { html, headings } = withHeadingIds(
+        repairBodyLinks(withProductLinks(linkifyBareUrls(sanitizePublicArticleHtml(article.content)), locale)),
+      )
+      const blocks = splitArticleBlocks(withInlineCta(html))
+      const hasCta = blocks.some((b) => b.kind === 'widget' && b.widget === 'cta')
+      // The index the author box is rendered at: just before a closing call to
+      // action when the article has one, otherwise at the very end of the body.
+      const lastCta = blocks.map((b) => b.kind === 'widget' && b.widget === 'cta').lastIndexOf(true)
+      const authorBoxBefore = lastCta === -1 ? blocks.length : lastCta
+      return { headings, blocks, hasCta, authorBoxBefore, minutes: readingMinutes(html) }
+    },
   )
-  const blocks = splitArticleBlocks(withInlineCta(html))
-  const hasCta = blocks.some((b) => b.kind === 'widget' && b.widget === 'cta')
-  // The index the author box is rendered at: just before a closing call to
-  // action when the article has one, otherwise at the very end of the body.
-  const lastCta = blocks.map((b) => b.kind === 'widget' && b.widget === 'cta').lastIndexOf(true)
-  const authorBoxBefore = lastCta === -1 ? blocks.length : lastCta
-  const minutes = readingMinutes(html)
 
   // The plan cards need the visitor's currency, which is a server decision
   // (the account's stored market, else the country header) — the same one the
