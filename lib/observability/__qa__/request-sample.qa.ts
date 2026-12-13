@@ -156,6 +156,12 @@ async function main() {
     check('J5 dropping the token test would refuse bots with real names, which J3 catches',
       open.isAnonymousCrawler('Mozilla/5.0 (compatible; Amazonbot/0.1) Chrome/100.0 Safari/537.36'))
     const noBlock = pxy.replace("isAnonymousCrawler(request.headers.get('user-agent'))", 'false')
+    check('J7 the named competitor-research scraper is refused, search and AI crawlers are not',
+      isAnonymousCrawler('Mozilla/5.0 (compatible; GroviqoCompetitorResearcher/1.0)') &&
+      isAnonymousCrawler('groviqocompetitorresearcher') &&
+      [UA.googlebot, UA.bing, UA.gpt, UA.claude, UA.perplexity, UA.ahrefs, UA.chrome].every(u => !isAnonymousCrawler(u)))
+    const noGroviqo = await mutant('if (REFUSED_SCRAPERS.test(ua)) return true', '')
+    check('J8 removing the named-scraper test fails J7', !noGroviqo.isAnonymousCrawler('Mozilla/5.0 (compatible; GroviqoCompetitorResearcher/1.0)'))
     check('J6 removing the call from the proxy fails J4', !/isAnonymousCrawler\(/.test(noBlock))
 
     const unnamed = await mutant('for (const [name, pattern] of NAMED) if (pattern.test(ua)) return name', '')
