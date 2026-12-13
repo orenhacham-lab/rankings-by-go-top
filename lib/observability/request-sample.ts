@@ -79,6 +79,15 @@ export function botToken(userAgent: string | null | undefined): string {
 const GENERIC_TOKENS: ReadonlySet<string> = new Set(['crawler', 'crawl', 'bot', 'spider', 'fetch', 'monitor', 'scrape', 'headless', 'curl/', 'wget', '-'])
 
 /**
+ * A named competitor-research scraper (its UA says "GroviqoCompetitorResearcher"),
+ * measured 13 Dec 2026 as about half of all page invocations: it walks every
+ * article and compare page about ten times a second and sends no visitors.
+ * Refused with the anonymous scraper below. Every search engine and AI
+ * crawler is a different name and is never matched here.
+ */
+const REFUSED_SCRAPERS = /groviqo/i
+
+/**
  * The anonymous scraper measured on 27 Nov 2026: about 60% of all requests,
  * a Chrome-looking Mozilla agent whose only machine marker is the bare word
  * "crawler" (no product name, no contact URL). Every named crawler (Googlebot,
@@ -88,6 +97,7 @@ const GENERIC_TOKENS: ReadonlySet<string> = new Set(['crawler', 'crawl', 'bot', 
  */
 export function isAnonymousCrawler(userAgent: string | null | undefined): boolean {
   const ua = userAgent ?? ''
+  if (REFUSED_SCRAPERS.test(ua)) return true
   if (classifyUserAgent(ua) !== 'other-bot') return false
   return botToken(ua).toLowerCase() === 'crawler' && /^Mozilla\/5\.0/i.test(ua.trim()) && /Chrome\//.test(ua)
 }
