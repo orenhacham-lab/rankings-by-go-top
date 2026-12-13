@@ -159,10 +159,12 @@ async function handle(request: Request): Promise<Response> {
     // it no time at all, and the crawl waits on the merchant's site, not on this process.
     // It touches no table the runner writes, never throws, and its 40s margin is left for
     // the emails below.
+    cpuJob.lap('setup')
     const mapUpkeep = runMapUpkeep(createAdminClient(), { deadlineAt: Date.parse(startedAt) + maxDuration * 1000 - 40_000, ensure: liveEnsure })
     // The company blog is NOT written here any more (Oren, 6 Dec 2026): its articles are
     // written by hand outside Vercel and imported (scripts/blog-stock). This cron writes
     // only customer-project articles.
+    cpuJob.lap('mapUpkeepStart')
     try {
       const summary = await runAutomation(createAdminClient(), {})
       console.log('[automation-cron] run complete', { startedAt, poolsChecked: summary.poolsChecked, published: summary.published, generated: summary.generated, staleRecovered: summary.staleRecovered, failures: summary.failures, durationMs: summary.durationMs })
@@ -172,26 +174,32 @@ async function handle(request: Request): Promise<Response> {
     // Once a day (the Vercel cron's call): email the operator if any queue's
     // articles are more than a day late (lib/content/automation/stall-watch.ts).
     // Read only, and it never throws.
+    cpuJob.lap('runAutomation')
     if (dailyStallCheck) await checkPublishingStalls(createAdminClient())
     // After the runner, never before or around it; resolves whatever the resume does.
+    cpuJob.lap('checkPublishingStalls')
     await startIsolatedSeedResume(
       (deadlineAt) => resumeStalledSeedRuns(createAdminClient(), { env: process.env, deadlineAt }),
       { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 },
     )
     // Last, the monthly topic top-up: Production only, in its daily window, isolated.
+    cpuJob.lap('startIsolatedSeedResume')
     await startIsolatedTopUp(
       (deadlineAt) => runTopicTopUp(createAdminClient(), { env: process.env, deadlineAt }),
       { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 },
     )
     // The site-mapping pass started next to the runner (above) is awaited here, before the emails.
+    cpuJob.lap('startIsolatedTopUp')
     await mapUpkeep
     // Then the Business Profile post queue (lib/gbp/due-isolated.ts): an article that
     // published queued its automatic post with the time set to now, and only the single
     // daily /api/gbp/cron pass sent it, so a post queued at midday waited until the next
     // morning. It rides this cron for the frequency, never the publish path itself, which
     // is forbidden to call Google at all. Production only, isolated: it never throws.
+    cpuJob.lap('mapUpkeep')
     await runIsolatedGbpDue()
     // Approved Facebook/Instagram posts whose time has come (lib/meta-posts). Same rules: production only, flag-gated, never throws.
+    cpuJob.lap('runIsolatedGbpDue')
     await runIsolatedMetaDue()
     // Then the automatic internal links of articles ALREADY PUBLISHED
     // (lib/content/auto-internal-links/heal.ts): their targets are asked again, a page
@@ -200,6 +208,7 @@ async function handle(request: Request): Promise<Response> {
     // sends an article the customer removed a link from, which until now stayed in the
     // published post for good. At most three articles a pass, Production only,
     // isolated: it never throws.
+    cpuJob.lap('runIsolatedMetaDue')
     await startIsolatedLinkHeal(
       (deadlineAt) => runLinkHeal(createAdminClient(), { deadlineAt, env: process.env, deps: { resync: resyncPublishedArticle } }),
       { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 },
@@ -211,6 +220,7 @@ async function handle(request: Request): Promise<Response> {
     // slot. Production only, off unless ARTICLE_BATCH_ENABLED is "true", and
     // isolated: two HTTP calls to Google, no model wait, and it never throws, so
     // it cannot change, delay or fail anything above.
+    cpuJob.lap('startIsolatedLinkHeal')
     await runIsolatedArticleBatch()
     // Then the IMAGE batch lane (lib/content/image-batch): collect the article
     // BODY images Gemini's Batch API has finished and store them, also at 50% of
@@ -219,6 +229,7 @@ async function handle(request: Request): Promise<Response> {
     // day or more before it publishes. Production only, off unless
     // IMAGE_BATCH_ENABLED is "true", and isolated: one HTTP call per job in
     // flight, no model wait, and it never throws.
+    cpuJob.lap('runIsolatedArticleBatch')
     await runIsolatedInlineImageBatch()
     // Then the outbound-channel retention pass: it empties a prospect's address, name and
     // postal address 30 days after the last message, which the published privacy text
@@ -226,6 +237,7 @@ async function handle(request: Request): Promise<Response> {
     // Vercel cron on this plan is best-effort, and the promise cannot depend on a job that
     // may silently never fire. Production only, idempotent, milliseconds over a small
     // table, isolated: it never throws, so it cannot change, delay or fail anything above.
+    cpuJob.lap('runIsolatedInlineImageBatch')
     await runIsolatedProspectRetention()
     // Then, FROZEN since 9 Nov 2026 on ClickBank's contract (CHANNEL_FROZEN in
     // lib/outreach/sender-isolated.ts, which explains why the stop is a constant and not a
@@ -236,6 +248,7 @@ async function handle(request: Request): Promise<Response> {
     // hour IS the plan's spacing. Production only. Every gate is inside it — the recipient's
     // 09:00 window, the warm-up quota, the suppression list, the platform and a finding
     // verified against the live page in this pass. Isolated: it never throws.
+    cpuJob.lap('runIsolatedProspectRetention')
     await runIsolatedProspectSend()
     // And, off unless OUTREACH_SOURCING_ENABLED is exactly "true": one business added to
     // the prospect list of that same channel (lib/outreach/topup-isolated.ts). It rides
@@ -244,12 +257,14 @@ async function handle(request: Request): Promise<Response> {
     // filling while sending is off. One business a pass is far below anything that would
     // look like a crawl, and the address only ever comes from the business's own public
     // pages. Production only, isolated: it never throws.
+    cpuJob.lap('runIsolatedProspectSend')
     await runIsolatedProspectTopUp()
     // Then the search-engine listing of articles already on merchants' Shopify
     // blogs that never got one: every Shopify publish before 21 Nov 2026 sent no
     // SEO field at all (lib/shopify/seo-backfill.ts). Ten articles a pass, each
     // one read before it is written and the merchant's own value never replaced.
     // It ends by itself. Production only, isolated: it never throws.
+    cpuJob.lap('runIsolatedProspectTopUp')
     await runIsolatedShopifySeoBackfill(undefined, { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
     // Then a DRY RUN over the WordPress half of the same gap: 337 articles on 21
     // customers' sites have no SEO title or meta description either, and only
@@ -257,6 +272,7 @@ async function handle(request: Request): Promise<Response> {
     // merchant's own. It reads ten at random and logs the distribution; it
     // cannot write (lib/content/seo-backfill-isolated.ts). Production only,
     // isolated: it never throws.
+    cpuJob.lap('runIsolatedShopifySeoBackfill')
     await runIsolatedSeoBackfillSample(undefined, { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
     // Once a week, on Sunday at 06:00 UTC (after the 05:00 GSC sync): the reading
     // of our own blog. The outcome engine and the cannibalisation table were both
@@ -266,23 +282,29 @@ async function handle(request: Request): Promise<Response> {
     // our pages on one query, 1,377 impressions). It only reads and only logs —
     // no article, plan row or redirect is touched (lib/blog/auto/weekly-review-isolated.ts).
     // Production only, isolated: it never throws.
+    cpuJob.lap('runIsolatedSeoBackfillSample')
     await runIsolatedBlogWeeklyReview(undefined, { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
     // Right after it, and off unless LEARNING_RECORD_ENABLED is "true": the weekly MEASUREMENT of actions
     // already recorded (lib/learning). It compares stored Search Console snapshots, writes only the two
     // learning tables, calls no AI and touches no website. Isolated: it never throws.
+    cpuJob.lap('runIsolatedBlogWeeklyReview')
     await runIsolatedLearning({ startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
     // Last of all, and off unless REMINDER_EMAILS_ENABLED is "true": the reminder email for
     // articles waiting for approval (lib/reminders). Isolated; it never throws or rejects.
+    cpuJob.lap('runIsolatedLearning')
     await runIsolatedReminders()
     // Then, off unless ONBOARDING_EMAILS_ENABLED is "true": the setup emails for a project
     // whose site is not connected, or that has never published (lib/onboarding-emails). It
     // runs AFTER the reminder so that one email a morning per project is the reminder, not
     // both. Isolated; it never throws or rejects.
+    cpuJob.lap('runIsolatedReminders')
     await runIsolatedOnboardingEmails()
     // Then, off unless WEEKLY_SUMMARY_EMAIL_ENABLED is "true" and it is Sunday morning: the
     // weekly summary, for the projects whose owner asked for it (lib/reports/weekly).
     // Isolated; it never throws or rejects.
+    cpuJob.lap('runIsolatedOnboardingEmails')
     await runIsolatedWeeklySummaries()
+    cpuJob.lap('runIsolatedWeeklySummaries')
     cpuJob.end()
   })
   return Response.json({ ok: true, accepted: true, startedAt }, { status: 202 })

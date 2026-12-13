@@ -48,7 +48,7 @@ async function main() {
   check('E1 the proxy counts every request, after the sample', /noteRequestForCpu\(pathname\)/.test(pxy) && pxy.indexOf('logRequestSample(request)') < pxy.indexOf('noteRequestForCpu(pathname)'))
   const cron = strip(readFileSync('app/api/content/automation/cron/route.ts', 'utf8'))
   check('E2 the cron pass starts and ends a measured job, with its body untouched',
-    /after\(async \(\) => \{\s*\n\s*const cpuJob = startCpuJob\('automation-pass'\)/.test(cron) && /await runIsolatedWeeklySummaries\(\)\s*\n\s*cpuJob\.end\(\)\s*\n\s*\}\)\s*\n\s*return Response\.json\(\{ ok: true, accepted: true/.test(cron))
+    /after\(async \(\) => \{\s*\n\s*const cpuJob = startCpuJob\('automation-pass'\)/.test(cron) && /await runIsolatedWeeklySummaries\(\)\s*\n\s*cpuJob\.lap\('runIsolatedWeeklySummaries'\)\s*\n\s*cpuJob\.end\(\)\s*\n\s*\}\)\s*\n\s*return Response\.json\(\{ ok: true, accepted: true/.test(cron))
   const logs2: string[] = []
   const orig2 = console.log
   console.log = (...a: unknown[]) => { logs2.push(a.join(' ')) }

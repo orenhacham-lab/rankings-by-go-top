@@ -84,11 +84,21 @@ export async function measureCpu<T>(label: string, fn: () => Promise<T>): Promis
  * call `end()` as the last statement. If the body throws, no line is written,
  * which is acceptable for a measurement.
  */
-export function startCpuJob(label: string): { end(): void } {
+export function startCpuJob(label: string): { end(): void; lap(step: string): void } {
   let cpu0 = 0
+  let lapCpu = 0
   const t0 = Date.now()
-  try { cpu0 = cpuMsNow() } catch { /* measurement only */ }
+  try { cpu0 = cpuMsNow(); lapCpu = cpu0 } catch { /* measurement only */ }
   return {
+    // CPU since the previous lap (or the start): says WHICH step of a long pass is heavy. One line per step.
+    lap(step: string) {
+      try {
+        const now = cpuMsNow()
+        const d = Math.round(now - lapCpu)
+        lapCpu = now
+        if (d >= 500) console.log(`[cpu-measure] lap=${label}/${step} cpuMs=${d}`)
+      } catch { /* measurement only */ }
+    },
     end() {
       try {
         console.log(`[cpu-measure] job=${label} cpuMs=${Math.round(cpuMsNow() - cpu0)} wallMs=${Date.now() - t0}`)
