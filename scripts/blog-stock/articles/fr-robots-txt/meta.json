@@ -1,0 +1,16 @@
+{
+ "locale": "fr",
+ "slug": "robots-txt-a-quoi-il-sert-et-comment-le-configurer-sans-risque",
+ "primaryKeyword": "robots.txt",
+ "secondaryKeywords": [
+  "fichier robots txt",
+  "qu’est-ce que robots.txt",
+  "bloquer des pages google",
+  "sitemap et robots"
+ ],
+ "title": "Robots.txt : à quoi il sert et comment le configurer sans risque",
+ "excerpt": "Le fichier robots.txt indique aux robots d’exploration quelles parties de votre site ils peuvent visiter. Ce guide explique ce qu’il peut et ne peut pas faire, comment écrire des règles sûres et comment les tester.",
+ "metaTitle": "Robots.txt : définition, règles et erreurs à éviter",
+ "metaDescription": "Découvrez à quoi sert le fichier robots.txt, comment écrire des règles simples, en quoi il diffère de la balise noindex, comment le tester dans Google Search Console et quelles erreurs peuvent masquer un site entier.",
+ "motif": "serp"
+}

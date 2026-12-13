@@ -1,0 +1,16 @@
+{
+ "locale": "pl",
+ "slug": "canonical-i-duplikaty-tresci-co-to-jest-i-jak-to-naprawic",
+ "primaryKeyword": "canonical",
+ "secondaryKeywords": [
+  "duplikaty treści",
+  "znacznik canonical",
+  "rel canonical",
+  "zduplikowana treść seo"
+ ],
+ "title": "Canonical i duplikaty treści: co to jest i jak to naprawić",
+ "excerpt": "Ta sama strona może być dostępna pod kilkoma adresami, a wyszukiwarka musi wybrać jeden. Poradnik wyjaśnia, czym są duplikaty treści, jak znacznik canonical wskazuje wersję preferowaną i jakie błędy go unieważniają.",
+ "metaTitle": "Canonical i duplikaty treści: praktyczny poradnik",
+ "metaDescription": "Dowiedz się, czym są duplikaty treści, jak znacznik canonical mówi Google, którą stronę preferować, kiedy lepsze jest przekierowanie i jak sprawdzić witrynę, niczego nie psując.",
+ "motif": "serp"
+}

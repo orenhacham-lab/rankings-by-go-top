@@ -1,0 +1,16 @@
+{
+ "locale": "ko",
+ "slug": "canonical-tag-and-duplicate-content-guide-for-business-sites",
+ "primaryKeyword": "캐노니컬 태그",
+ "secondaryKeywords": [
+  "중복 콘텐츠",
+  "rel canonical",
+  "대표 URL",
+  "중복 페이지 SEO"
+ ],
+ "title": "캐노니컬 태그와 중복 콘텐츠: 원인부터 해결 방법까지",
+ "excerpt": "같은 페이지가 여러 주소로 열리면 검색엔진은 그중 하나를 골라야 합니다. 중복 콘텐츠가 무엇인지, 캐노니컬 태그가 대표 주소를 어떻게 알려 주는지, 그리고 효과를 없애는 실수는 무엇인지 정리했습니다.",
+ "metaTitle": "캐노니컬 태그와 중복 콘텐츠 해결 가이드",
+ "metaDescription": "중복 콘텐츠가 무엇인지, 캐노니컬 태그가 구글에 대표 페이지를 어떻게 알려 주는지, 언제 리디렉션이 더 나은지, 사이트를 망가뜨리지 않고 점검하는 방법을 쉽게 설명합니다.",
+ "motif": "serp"
+}
