@@ -1,0 +1,16 @@
+{
+ "locale": "fr",
+ "slug": "sitemap-xml-definition-creation-envoi-a-google-et-mise-a-jour",
+ "primaryKeyword": "sitemap xml",
+ "secondaryKeywords": [
+  "qu'est-ce qu'un sitemap",
+  "créer un sitemap",
+  "soumettre un sitemap à google",
+  "plan du site xml"
+ ],
+ "title": "Sitemap XML : définition, création, envoi à Google et mise à jour",
+ "excerpt": "Le sitemap est une liste des pages que vous voulez faire découvrir aux moteurs de recherche. Comment le créer, quoi inclure et quoi exclure, comment l'envoyer par la Search Console et vérifier que Google l'a lu.",
+ "metaTitle": "Sitemap XML : le créer et l'envoyer à Google",
+ "metaDescription": "Guide pratique du sitemap XML : ce que c'est, comment générer le fichier sur WordPress ou une boutique en ligne, quelles pages inclure, comment l'envoyer dans la Search Console et corriger les erreurs courantes.",
+ "motif": "serp"
+}

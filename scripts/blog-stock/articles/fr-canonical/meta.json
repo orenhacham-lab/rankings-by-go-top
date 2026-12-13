@@ -1,0 +1,16 @@
+{
+ "locale": "fr",
+ "slug": "balise-canonical-et-contenu-duplique-definition-causes-et-solutions",
+ "primaryKeyword": "balise canonical",
+ "secondaryKeywords": [
+  "contenu dupliqué seo",
+  "qu'est-ce que la balise canonical",
+  "url canonique",
+  "canonical comment l'utiliser"
+ ],
+ "title": "Balise canonical et contenu dupliqué : définition, causes et solutions",
+ "excerpt": "Quand le même contenu apparaît à plusieurs adresses, les moteurs de recherche doivent choisir laquelle afficher. Guide de la balise canonical, des causes fréquentes de duplication et des solutions sans risque pour le site.",
+ "metaTitle": "Balise canonical et contenu dupliqué : guide pratique",
+ "metaDescription": "Guide pour les entreprises : ce qu'est la balise canonical, pourquoi le contenu dupliqué apparaît, quand choisir canonical, redirection ou noindex et comment contrôler les erreurs courantes dans la Search Console.",
+ "motif": "serp"
+}
