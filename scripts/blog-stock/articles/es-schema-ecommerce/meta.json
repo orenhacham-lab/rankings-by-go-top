@@ -1,0 +1,16 @@
+{
+ "locale": "es",
+ "slug": "datos-estructurados-para-tiendas-online-como-marcar-productos-precios-y-opiniones",
+ "primaryKeyword": "datos estructurados ecommerce",
+ "secondaryKeywords": [
+  "schema para tienda online",
+  "marcado de producto",
+  "schema product",
+  "datos estructurados productos"
+ ],
+ "title": "Datos estructurados para tiendas online: cómo marcar productos, precios y opiniones",
+ "excerpt": "El marcado de datos estructurados ayuda a Google a entender qué vende una tienda, a qué precio y con qué disponibilidad. Guía práctica para elegir campos, comprobar el resultado y evitar errores habituales.",
+ "metaTitle": "Datos estructurados para tiendas online: guía práctica",
+ "metaDescription": "Guía para tiendas online: qué es el marcado de producto, qué campos conviene rellenar, cómo comprobarlo con las herramientas de Google y qué errores hacen que el marcado se ignore.",
+ "motif": "serp"
+}
