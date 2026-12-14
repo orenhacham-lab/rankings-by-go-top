@@ -1,0 +1,16 @@
+{
+ "locale": "pt-BR",
+ "slug": "dados-estruturados-para-lojas-virtuais-como-marcar-produtos-precos-e-avaliacoes",
+ "primaryKeyword": "dados estruturados",
+ "secondaryKeywords": [
+  "schema para ecommerce",
+  "schema de produto",
+  "marcação de produto google",
+  "rich results loja virtual"
+ ],
+ "title": "Dados estruturados para lojas virtuais: como marcar produtos, preços e avaliações",
+ "excerpt": "Dados estruturados explicam ao Google o que é produto, preço, disponibilidade e avaliação em cada página da loja. Este guia mostra o que marcar, como testar e quais erros evitar.",
+ "metaTitle": "Dados estruturados para loja virtual: guia prático",
+ "metaDescription": "Entenda como usar dados estruturados de produto na loja virtual: o que marcar, como incluir preço, disponibilidade e avaliações reais, como testar no Google e quais erros evitam resultados enriquecidos.",
+ "motif": "serp"
+}
