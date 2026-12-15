@@ -1,0 +1,16 @@
+{
+ "locale": "ja",
+ "slug": "heading-structure-seo-guide-for-japanese-business-sites",
+ "primaryKeyword": "見出し SEO",
+ "secondaryKeywords": [
+  "h1 h2 h3 使い方",
+  "見出しタグ 構造",
+  "h1タグ 書き方",
+  "見出し 階層"
+ ],
+ "title": "見出しタグ（H1・H2・H3）の使い方と構造の作り方：SEOと読みやすさのための基本",
+ "excerpt": "見出しはページの骨組みです。読者が内容をつかみやすくなり、検索エンジンもページの構成を理解しやすくなります。各レベルの役割、分かりやすい見出しの書き方、よくある失敗とその直し方を解説します。",
+ "metaTitle": "見出しタグ（H1・H2・H3）の使い方とSEOの基本",
+ "metaDescription": "H1の役割、H2とH3の使い分け、内容を説明する見出しの書き方、テーマやプラグインが作る余計な見出しなど、よくある失敗と確認方法を事業者向けに解説します。",
+ "motif": "serp"
+}
