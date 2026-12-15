@@ -1,0 +1,16 @@
+{
+ "locale": "ko",
+ "slug": "technical-seo-checklist-for-business-sites",
+ "primaryKeyword": "테크니컬 seo",
+ "secondaryKeywords": [
+  "기술적 seo",
+  "사이트 점검 체크리스트",
+  "seo 기술 점검",
+  "크롤링 인덱싱 점검"
+ ],
+ "title": "테크니컬 SEO 체크리스트: 비즈니스 사이트가 먼저 점검할 기술 항목",
+ "excerpt": "좋은 콘텐츠도 검색엔진이 사이트에 접근하지 못하거나 이해하지 못하면 노출되기 어렵습니다. 크롤링, 색인, 속도, 모바일, 구조 같은 기술 항목을 순서대로 점검하는 방법을 정리했습니다.",
+ "metaTitle": "테크니컬 SEO 체크리스트: 기술 점검 순서",
+ "metaDescription": "비즈니스 사이트를 위한 테크니컬 SEO 점검 가이드. 크롤링과 색인, robots.txt와 사이트맵, 속도와 모바일, 사이트 구조와 오류 페이지, 보안 연결, 구조화 데이터를 순서대로 확인하는 방법을 설명합니다.",
+ "motif": "serp"
+}
