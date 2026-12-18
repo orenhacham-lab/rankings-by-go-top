@@ -748,7 +748,8 @@ function main() {
     if (!/export const MAX_RUNS_PER_TICK = 2\b/.test(resume) || !fn.includes('Math.min(options.maxRuns ?? MAX_RUNS_PER_TICK, MAX_RUNS_PER_TICK)')) out.push('more than two runs a tick')
     return out
   }
-  const cronSrc = read(CRON)
+  // CPU-measurement laps (cpuJob.lap) are not part of what this guard protects; drop them so the literal block below still matches.
+  const cronSrc = read(CRON).replace(/^[ \t]*cpuJob\.lap\([^)]*\)\n/gm, '')
   const resumeSrc = read('lib/seed-scan/resume.ts')
   const cron = cronOffenders(cronSrc, resumeSrc)
   check('auth → after() → runner (try, run, log, catch) → then the isolated resume; flag first; b4 and b6 off; ≤2 runs', cron.length === 0, cron.join(' ; '))
