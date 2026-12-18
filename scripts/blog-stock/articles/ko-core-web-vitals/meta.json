@@ -1,0 +1,16 @@
+{
+ "locale": "ko",
+ "slug": "core-web-vitals-guide-for-korean-business-sites",
+ "primaryKeyword": "코어 웹 바이탈",
+ "secondaryKeywords": [
+  "LCP",
+  "INP",
+  "CLS",
+  "페이지 경험"
+ ],
+ "title": "코어 웹 바이탈 쉽게 이해하기: LCP, INP, CLS의 뜻과 개선 순서",
+ "excerpt": "코어 웹 바이탈은 페이지가 얼마나 빨리 보이고, 조작에 얼마나 빨리 반응하며, 읽는 동안 얼마나 안정적인지를 나타내는 세 가지 지표입니다. 각각의 의미와 결과 확인 방법, 흔한 원인을 설명합니다.",
+ "metaTitle": "코어 웹 바이탈 쉽게 이해하기: LCP, INP, CLS",
+ "metaDescription": "코어 웹 바이탈 세 가지 지표의 의미, 실험실 데이터와 현장 데이터의 차이, 서치 콘솔에서 결과를 확인하는 방법, 느린 표시와 화면 흔들림의 흔한 원인과 개선 순서를 설명합니다.",
+ "motif": "serp"
+}

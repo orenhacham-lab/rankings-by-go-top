@@ -1,0 +1,16 @@
+{
+ "locale": "nl",
+ "slug": "core-web-vitals-uitgelegd-lcp-inp-en-cls-in-gewone-taal",
+ "primaryKeyword": "core web vitals",
+ "secondaryKeywords": [
+  "largest contentful paint",
+  "interaction to next paint",
+  "cumulative layout shift",
+  "pagina-ervaring"
+ ],
+ "title": "Core Web Vitals uitgelegd: LCP, INP en CLS in gewone taal",
+ "excerpt": "De Core Web Vitals zijn drie metingen van hoe een pagina laadt, reageert en stabiel blijft terwijl u leest. Deze gids legt elke meting uit, waar u uw resultaten ziet en wat meestal achter een slechte score zit.",
+ "metaTitle": "Core Web Vitals uitgelegd: LCP, INP en CLS",
+ "metaDescription": "Wat de drie Core Web Vitals meten, het verschil tussen labgegevens en veldgegevens, waar u uw resultaten ziet in Google Search Console en wat pagina's traag en schokkerig maakt.",
+ "motif": "serp"
+}

@@ -1,0 +1,16 @@
+{
+ "locale": "pl",
+ "slug": "core-web-vitals-wyjasnione-lcp-inp-i-cls-prostym-jezykiem",
+ "primaryKeyword": "core web vitals",
+ "secondaryKeywords": [
+  "largest contentful paint",
+  "interaction to next paint",
+  "cumulative layout shift",
+  "doswiadczenie strony"
+ ],
+ "title": "Core Web Vitals wyjaśnione: LCP, INP i CLS prostym językiem",
+ "excerpt": "Core Web Vitals to trzy pomiary tego, jak strona się ładuje, reaguje i czy zachowuje stabilny układ podczas czytania. Ten poradnik wyjaśnia każdy z nich, gdzie sprawdzić wyniki i co zwykle powoduje słabe oceny.",
+ "metaTitle": "Core Web Vitals wyjaśnione: LCP, INP i CLS",
+ "metaDescription": "Co mierzą trzy wskaźniki Core Web Vitals, czym różnią się dane laboratoryjne od danych z terenu, gdzie zobaczyć wyniki w Google Search Console i co zwykle spowalnia strony oraz sprawia, że skaczą.",
+ "motif": "serp"
+}

@@ -1,0 +1,16 @@
+{
+ "locale": "ja",
+ "slug": "core-web-vitals-guide-for-japanese-business-sites",
+ "primaryKeyword": "Core Web Vitals",
+ "secondaryKeywords": [
+  "LCP",
+  "INP",
+  "CLS",
+  "ページ体験"
+ ],
+ "title": "Core Web Vitalsとは：LCP・INP・CLSをやさしく解説し、直す順番を整理",
+ "excerpt": "Core Web Vitalsは、ページの表示の速さ、操作への反応、レイアウトの安定性を測る三つの指標です。それぞれの意味、結果の見方、悪くなる主な原因と直す順番を解説します。",
+ "metaTitle": "Core Web Vitalsとは：LCP・INP・CLSの見方",
+ "metaDescription": "Core Web Vitalsの三つの指標の意味、ラボデータとフィールドデータの違い、Search Consoleでの確認方法、表示が遅い原因とレイアウトのずれの直し方を、中小企業向けに解説します。",
+ "motif": "serp"
+}
