@@ -1,0 +1,16 @@
+{
+ "locale": "fr",
+ "slug": "cannibalisation-de-mots-cles-definition-detection-et-solutions",
+ "primaryKeyword": "cannibalisation seo",
+ "secondaryKeywords": [
+  "cannibalisation de mots-clés",
+  "pages en concurrence",
+  "même mot-clé plusieurs pages",
+  "contenu en concurrence"
+ ],
+ "title": "Cannibalisation de mots-clés : définition, détection et solutions",
+ "excerpt": "Quand plusieurs pages d'un même site répondent à la même recherche, Google peut hésiter sur celle à montrer. Ce guide explique comment repérer le problème, quand il est réel et comment le corriger sans perdre de contenu.",
+ "metaTitle": "Cannibalisation de mots-clés : détection et solutions",
+ "metaDescription": "Qu'est-ce que la cannibalisation de mots-clés, comment repérer des pages qui visent la même recherche dans Google Search Console et quand fusionner, différencier l'intention, relier ou rediriger.",
+ "motif": "serp"
+}

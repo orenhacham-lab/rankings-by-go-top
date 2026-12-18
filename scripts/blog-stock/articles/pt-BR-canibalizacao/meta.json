@@ -1,0 +1,16 @@
+{
+ "locale": "pt-BR",
+ "slug": "canibalizacao-de-palavras-chave-o-que-e-como-detectar-e-resolver",
+ "primaryKeyword": "canibalização de palavras-chave",
+ "secondaryKeywords": [
+  "canibalização seo",
+  "páginas competindo",
+  "mesma palavra-chave em várias páginas",
+  "conteúdo duplicado de intenção"
+ ],
+ "title": "Canibalização de palavras-chave: o que é, como detectar e como resolver",
+ "excerpt": "Quando várias páginas do mesmo site respondem à mesma busca, o Google pode não saber qual mostrar. Este guia explica como identificar o problema, quando ele é real e como corrigir sem perder conteúdo.",
+ "metaTitle": "Canibalização de palavras-chave: detectar e resolver",
+ "metaDescription": "O que é canibalização de palavras-chave, como achar páginas que disputam a mesma busca no Google Search Console e quando unir, diferenciar a intenção, criar links internos ou redirecionar.",
+ "motif": "serp"
+}

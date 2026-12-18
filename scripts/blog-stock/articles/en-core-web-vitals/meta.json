@@ -1,0 +1,16 @@
+{
+ "locale": "en",
+ "slug": "core-web-vitals-explained-what-they-measure-and-how-to-improve-them",
+ "primaryKeyword": "core web vitals",
+ "secondaryKeywords": [
+  "largest contentful paint",
+  "interaction to next paint",
+  "cumulative layout shift",
+  "page experience"
+ ],
+ "title": "Core Web Vitals Explained: What They Measure and How to Improve Them",
+ "excerpt": "Core Web Vitals are three measurements of how a page feels to use: how fast the main content appears, how quickly it responds, and whether it jumps around. This guide explains each one in plain words and what usually fixes it.",
+ "metaTitle": "Core Web Vitals Explained in Plain Words",
+ "metaDescription": "What Core Web Vitals measure, what Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift mean, where to read your results and the fixes that usually help.",
+ "motif": "serp"
+}
