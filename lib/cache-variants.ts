@@ -82,3 +82,14 @@ export function countryCacheRules(
     ],
   }))
 }
+
+/** Names of the cookies in a Cookie header. Values are never looked at. */
+export function cookieNamesOf(cookieHeader: string | null | undefined): string[] {
+  if (!cookieHeader) return []
+  return cookieHeader.split(';').map((p) => p.split('=')[0].trim()).filter(Boolean)
+}
+
+/** Any Supabase session cookie, whatever the project ref. */
+export function isSessionCookieName(name: string): boolean {
+  return /^sb-[a-z0-9]+-auth-token/.test(name)
+}

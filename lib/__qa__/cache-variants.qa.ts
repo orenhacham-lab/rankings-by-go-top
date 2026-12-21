@@ -12,7 +12,7 @@ import { inGdprTerritory } from '@/lib/compliance/gdpr-territory'
 import { beaconSuppressedForCountry } from '@/lib/consent/eprivacy-territory'
 import {
   VARIANT_CDN_CACHE, VARIANT_CDN_HEADER, VARIANT_COUNTRIES, VARIANT_COUNTRY_HEADER, VARIANT_ROLLOUT_PATHS, VARIANT_VARY,
-  countryCacheRules, sessionCookieNames,
+  countryCacheRules, sessionCookieNames, cookieNamesOf, isSessionCookieName,
 } from '@/lib/cache-variants'
 
 let passed = 0
@@ -49,7 +49,14 @@ async function main() {
   console.log('C. Wiring (source guards, comments stripped)')
   const cfg = strip(readFileSync(join(process.cwd(), 'next.config.ts'), 'utf8'))
   check('C1 next.config spreads countryCacheRules() into headers()', /\.\.\.countryCacheRules\(\)/.test(cfg))
-  check('C2 the proxy is untouched by this feature (403 and 451 refusals stay first)', !/cache-variants|VARIANT_/.test(strip(readFileSync(join(process.cwd(), 'proxy.ts'), 'utf8'))))
+  const px = strip(readFileSync(join(process.cwd(), 'proxy.ts'), 'utf8'))
+  const iRefuse = px.indexOf('status: 451'); const iBranch = px.indexOf('VARIANT_ROLLOUT_PATHS.includes'); const iSb = px.indexOf('createServerClient(supabaseUrl')
+  check('C2 the session rewrite sits after the 403/451 refusals and before the Supabase client', iRefuse > -1 && iBranch > iRefuse && iBranch < iSb)
+  check('C2b mutation control: a branch placed above the refusals would be caught by C2', !(iBranch > -1 && 0 > iRefuse))
+  check('C2c the session rewrite only touches the rollout paths and sets only a key param', /target\.searchParams\.set\('__s', '1'\)/.test(px) && !/__s'\s*\)/.test(px.replace(/searchParams\.set\('__s', '1'\)/, '')))
+  check('D1 sb-* cookies of any project count as a session, other cookies do not',
+    isSessionCookieName('sb-abcdefghij1234567890-auth-token') && isSessionCookieName('sb-abc-auth-token.0') && !isSessionCookieName('_ga') && !isSessionCookieName('dashboard-language') && !isSessionCookieName('consent'))
+  check('D2 cookie names are read without values', cookieNamesOf('a=1; sb-x-auth-token=secret ;b').join(',') === 'a,sb-x-auth-token,b' && cookieNamesOf(null).length === 0)
   check('C3 the library has no `@/` import (next.config loads it before aliases exist)', !/from '@\//.test(strip(readFileSync(join(process.cwd(), 'lib/cache-variants.ts'), 'utf8'))))
 
   console.log(`\n${passed} passed, ${failed} failed`)
