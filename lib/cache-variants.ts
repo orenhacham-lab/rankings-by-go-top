@@ -26,12 +26,18 @@
 
 // NO `@/` imports: next.config.ts loads this file before path aliases exist.
 
-export const VARIANT_COUNTRY_HEADER = 'x-vercel-ip-country'
+export const VARIANT_COUNTRY_HEADER = 'x-vercel-ip-country, cookie'
 export const VARIANT_CDN_HEADER = 'Vercel-CDN-Cache-Control'
 /** One hour fresh. A deploy replaces the CDN cache, which is how a change to a country list takes effect (ruling, condition 7). */
 export const VARIANT_CDN_CACHE = 's-maxage=3600, stale-while-revalidate=86400'
-/** Next's own Vary list, kept, plus the country. A Vary set here would otherwise replace it. */
-export const VARIANT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, x-vercel-ip-country'
+/**
+ * Next's own Vary list, kept, plus the country AND the cookie header. The cookie
+ * is in the key so a signed-in reader (or anyone with ANY cookie) never receives a
+ * copy made for a cookie-less visitor: a preview showed that without it the CDN
+ * handed the anonymous copy to a request carrying a session cookie. Cost: only
+ * cookie-less requests share an entry, which is what crawlers and first visits are.
+ */
+export const VARIANT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, x-vercel-ip-country, cookie'
 
 /**
  * STAGE 1: exact paths of anonymous English articles. Widening is a code change

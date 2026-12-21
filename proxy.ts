@@ -13,7 +13,6 @@ import {
   isRestrictedPath, logRestrictedAttempt, noticeLocaleForPath,
   restrictionForRequest, sanctionsNotice,
 } from '@/lib/sanctions/guard'
-import { VARIANT_ROLLOUT_PATHS, cookieNamesOf, isSessionCookieName } from '@/lib/cache-variants'
 import { isAnonymousCrawler, logRequestSample } from '@/lib/observability/request-sample'
 import { noteRequestForCpu } from '@/lib/observability/cpu-measure'
 import { CRAWLER_CACHE_HEADER, CRAWLER_CDN_CACHE, CRAWLER_PARAM, isCacheableCrawlerRequest } from '@/lib/crawler-cache'
@@ -141,17 +140,6 @@ export async function proxy(request: NextRequest) {
     const res = NextResponse.rewrite(target, { request: { headers: requestHeaders } })
     res.headers.set(CRAWLER_CACHE_HEADER, CRAWLER_CDN_CACHE)
     return res
-  }
-
-  // A page that has a country-keyed CDN copy (lib/cache-variants.ts) must never
-  // hand that copy to a signed-in reader: the CDN key has no cookie in it. A
-  // request carrying a Supabase session cookie is rewritten to its own key
-  // (`?__s=1`), which no cache rule matches, so it renders live as before.
-  // Nothing renders from the param; it is only a key.
-  if (VARIANT_ROLLOUT_PATHS.includes(pathname) && cookieNamesOf(request.headers.get('cookie')).some(isSessionCookieName)) {
-    const target = request.nextUrl.clone()
-    target.searchParams.set('__s', '1')
-    return NextResponse.rewrite(target, { request: { headers: requestHeaders } })
   }
 
   /**
