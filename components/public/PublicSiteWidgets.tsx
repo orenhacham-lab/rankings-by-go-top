@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { useSessionHint } from '@/lib/auth/session-hint'
 import { CookieConsent } from '@/components/CookieConsent'
 import { WhatsAppFloat } from './WhatsAppFloat'
 import { PublicDemoFloat } from './DemoFloat'
@@ -122,13 +123,18 @@ export function PublicConsentNotice({
 }: { isAuthenticated?: boolean; beaconSuppressed?: boolean }) {
   const pathname = usePathname()
   const [, setCookieOpen] = useState(false)
+  // Mount the notice only once the browser has said it holds no session. The
+  // CDN copy of a public article is shared by anonymous and signed-in readers
+  // (lib/auth/session-hint.ts), and the notice has effects (it records a
+  // Global Privacy Control opt-out), which must not run for a signed-in reader.
+  const sessionHint = useSessionHint()
 
   // Not `shouldRenderPublicWidgets`: the marketplace sales pages drop the
   // contact widgets and KEEP this, because the platform's beacon there waits
   // on a marketing grant that only this notice can collect. See
   // isMarketplaceSalesArea.
   const suppressed = isAuthenticated || isNonPublicArea(pathname)
-  if (suppressed) {
+  if (suppressed || sessionHint !== false) {
     return null
   }
 
@@ -137,10 +143,12 @@ export function PublicConsentNotice({
 
 export function PublicSiteWidgets({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
   const pathname = usePathname()
+  const sessionHint = useSessionHint()
 
   if (!shouldRenderPublicWidgets(isAuthenticated, pathname)) {
     return null
   }
+  if (sessionHint === true) return null
 
   return (
     <>
