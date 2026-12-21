@@ -12,7 +12,7 @@ import { inGdprTerritory } from '@/lib/compliance/gdpr-territory'
 import { beaconSuppressedForCountry } from '@/lib/consent/eprivacy-territory'
 import {
   VARIANT_CDN_CACHE, VARIANT_CDN_HEADER, VARIANT_COUNTRIES, VARIANT_COUNTRY_HEADER, VARIANT_ROLLOUT_PATHS, VARIANT_VARY,
-  countryCacheRules, sessionCookieNames, cookieNamesOf, isSessionCookieName,
+  countryCacheRules, sessionCookieNames,
 } from '@/lib/cache-variants'
 
 let passed = 0
@@ -49,11 +49,7 @@ async function main() {
   console.log('C. Wiring (source guards, comments stripped)')
   const cfg = strip(readFileSync(join(process.cwd(), 'next.config.ts'), 'utf8'))
   check('C1 next.config spreads countryCacheRules() into headers()', /\.\.\.countryCacheRules\(\)/.test(cfg))
-  check('C2 the key carries the cookie header, so a session request never receives the cookie-less copy', VARIANT_VARY.split(',').map((x) => x.trim()).includes('cookie'))
-  check('C2b the proxy is untouched by this feature (403 and 451 refusals stay first)', !/cache-variants|VARIANT_/.test(strip(readFileSync(join(process.cwd(), 'proxy.ts'), 'utf8'))))
-  check('D1 sb-* cookies of any project count as a session, other cookies do not',
-    isSessionCookieName('sb-abcdefghij1234567890-auth-token') && isSessionCookieName('sb-abc-auth-token.0') && !isSessionCookieName('_ga'))
-  check('D2 cookie names are read without values', cookieNamesOf('a=1; sb-x-auth-token=secret ;b').join(',') === 'a,sb-x-auth-token,b' && cookieNamesOf(null).length === 0)
+  check('C2 the proxy is untouched by this feature (403 and 451 refusals stay first)', !/cache-variants|VARIANT_/.test(strip(readFileSync(join(process.cwd(), 'proxy.ts'), 'utf8'))))
   check('C3 the library has no `@/` import (next.config loads it before aliases exist)', !/from '@\//.test(strip(readFileSync(join(process.cwd(), 'lib/cache-variants.ts'), 'utf8'))))
 
   console.log(`\n${passed} passed, ${failed} failed`)

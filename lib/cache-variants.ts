@@ -20,24 +20,27 @@
  * Legal ruling: /mnt/project-files/legal/cache-by-country-class-ruling-2026-12-21.md
  * Design: /mnt/project-files/infra/cache-design.md
  *
+ * KNOWN LIMIT (measured on a preview, 21.12): the CDN key has no cookie in it, so a
+ * request that carries a Supabase session cookie can still be handed the
+ * cookie-less copy while one is stored. It shows that reader the logged-out
+ * chrome of a PUBLIC article (consent notice, widgets); it carries nothing
+ * private, because a request WITH a session cookie never stores a copy (the
+ * `missing` rule below). `Vary: cookie` was tried and makes Vercel store nothing.
+ * Stage 1 is one article. Widening needs this solved first (client-side auth
+ * state in the public chrome, or paths no signed-in reader visits).
+ *
  * OFF BY DEFAULT: an empty rollout yields no rule, so every response is
  * byte-for-byte what it is today.
  */
 
 // NO `@/` imports: next.config.ts loads this file before path aliases exist.
 
-export const VARIANT_COUNTRY_HEADER = 'x-vercel-ip-country, cookie'
+export const VARIANT_COUNTRY_HEADER = 'x-vercel-ip-country'
 export const VARIANT_CDN_HEADER = 'Vercel-CDN-Cache-Control'
 /** One hour fresh. A deploy replaces the CDN cache, which is how a change to a country list takes effect (ruling, condition 7). */
 export const VARIANT_CDN_CACHE = 's-maxage=3600, stale-while-revalidate=86400'
-/**
- * Next's own Vary list, kept, plus the country AND the cookie header. The cookie
- * is in the key so a signed-in reader (or anyone with ANY cookie) never receives a
- * copy made for a cookie-less visitor: a preview showed that without it the CDN
- * handed the anonymous copy to a request carrying a session cookie. Cost: only
- * cookie-less requests share an entry, which is what crawlers and first visits are.
- */
-export const VARIANT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, x-vercel-ip-country, cookie'
+/** Next's own Vary list, kept, plus the country. A Vary set here would otherwise replace it. */
+export const VARIANT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, x-vercel-ip-country'
 
 /**
  * STAGE 1: exact paths of anonymous English articles. Widening is a code change
@@ -87,15 +90,4 @@ export function countryCacheRules(
       { key: 'Vary', value: VARIANT_VARY },
     ],
   }))
-}
-
-/** Names of the cookies in a Cookie header. Values are never looked at. */
-export function cookieNamesOf(cookieHeader: string | null | undefined): string[] {
-  if (!cookieHeader) return []
-  return cookieHeader.split(';').map((p) => p.split('=')[0].trim()).filter(Boolean)
-}
-
-/** Any Supabase session cookie, whatever the project ref. */
-export function isSessionCookieName(name: string): boolean {
-  return /^sb-[a-z0-9]+-auth-token/.test(name)
 }
