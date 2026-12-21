@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { countryCacheRules } from './lib/cache-variants'
 
 const nextConfig: NextConfig = {
   // `x-powered-by: Next.js` tells a scanner which framework and therefore
@@ -72,6 +73,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Country-keyed CDN copy of a few anonymous pages; empty (no rule) unless a rollout is set. lib/cache-variants.ts.
+      ...countryCacheRules(),
       {
         // Baseline hardening for every response (OWASP A02). None of these
         // change what a page may load, so they cannot break GTM, PayPal or
