@@ -15,7 +15,6 @@ import {
 } from '@/lib/sanctions/guard'
 import { isAnonymousCrawler, logRequestSample } from '@/lib/observability/request-sample'
 import { noteRequestForCpu } from '@/lib/observability/cpu-measure'
-import { VARIANT_CDN_CACHE, VARIANT_CDN_HEADER, VARIANT_PARAM, cookieNamesOf, variantForRequest } from '@/lib/cache-variants'
 import { CRAWLER_CACHE_HEADER, CRAWLER_CDN_CACHE, CRAWLER_PARAM, isCacheableCrawlerRequest } from '@/lib/crawler-cache'
 
 export async function proxy(request: NextRequest) {
@@ -140,22 +139,6 @@ export async function proxy(request: NextRequest) {
     target.searchParams.set(CRAWLER_PARAM, '1')
     const res = NextResponse.rewrite(target, { request: { headers: requestHeaders } })
     res.headers.set(CRAWLER_CACHE_HEADER, CRAWLER_CDN_CACHE)
-    return res
-  }
-
-  // An anonymous visitor on an allowlisted public page is answered from the
-  // CDN copy of THEIR country class (lib/cache-variants.ts: why it is safe, and
-  // why it is empty until a canary has been measured). Same skip of the session
-  // round trip as above: the request has no session cookie by definition.
-  const variantId = variantForRequest({
-    method: request.method, pathname, search: request.nextUrl.search, explicitLocale,
-    header: (n) => request.headers.get(n), cookieNames: cookieNamesOf(request.headers.get('cookie')),
-  })
-  if (variantId) {
-    const target = request.nextUrl.clone()
-    target.searchParams.set(VARIANT_PARAM, variantId)
-    const res = NextResponse.rewrite(target, { request: { headers: requestHeaders } })
-    res.headers.set(VARIANT_CDN_HEADER, VARIANT_CDN_CACHE)
     return res
   }
 
