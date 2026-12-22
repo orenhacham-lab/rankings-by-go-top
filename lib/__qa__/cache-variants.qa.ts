@@ -86,6 +86,9 @@ async function main() {
   check('D10 the read asks for published rows only', /is_published=eq\.true/.test(seen[0] ?? ''))
   const stripped = rules.map((r) => ({ ...r, missing: r.missing.filter((m) => m.type === 'cookie') as { type: string; key: string }[] }))
   check('D11 MUTATION: rules without the query exclusions are caught by the B3b condition', !stripped.every((r) => r.missing.some((m) => m.type === 'query' && m.key === 'lang')))
+  check('D13 a rule never has more than 16 `has`/`missing` items (Vercel rejects the deployment with invalid_routes at 17)',
+    sources.length > 0 && countryCacheRules(paths, VARIANT_COUNTRIES, URL).every((r) => r.missing.length <= 16 && r.has.length <= 16))
+  check('D14 MUTATION: one more excluded parameter would break D13', 5 + VARIANT_EXCLUDED_QUERY.length + 2 > 16 && 5 + VARIANT_EXCLUDED_QUERY.length <= 16)
   check('D12 the exclusion list names lang first', VARIANT_EXCLUDED_QUERY[0] === 'lang')
 
   console.log('C. Wiring (source guards, comments stripped)')

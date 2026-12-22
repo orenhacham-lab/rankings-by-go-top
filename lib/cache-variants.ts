@@ -61,10 +61,12 @@ export const VARIANT_ARTICLE_LOCALES: readonly string[] = ['en', 'es', 'pt-BR', 
 /**
  * Query parameters that make a request ineligible. `lang` makes the proxy set the
  * language cookie (a Set-Cookie must never be cached); the rest are the usual
- * attribution parameters (ruling: ineligible).
+ * attribution parameters (ruling: ineligible). Vercel refuses a route whose `missing`
+ * list has more than 16 items (a preview build failed with `invalid_routes` at 17),
+ * and 5 of them are the session cookies, so this list holds at most 11.
  */
 export const VARIANT_EXCLUDED_QUERY: readonly string[] = [
-  'lang', 'ref', 'aff', 'via', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+  'lang', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
   'gclid', 'fbclid', 'msclkid',
 ]
 
