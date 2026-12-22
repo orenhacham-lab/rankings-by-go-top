@@ -20,14 +20,12 @@
  * Legal ruling: /mnt/project-files/legal/cache-by-country-class-ruling-2026-12-21.md
  * Design: /mnt/project-files/infra/cache-design.md
  *
- * KNOWN LIMIT (measured on a preview, 21.12): the CDN key has no cookie in it, so a
- * request that carries a Supabase session cookie can still be handed the
- * cookie-less copy while one is stored. It shows that reader the logged-out
- * chrome of a PUBLIC article (consent notice, widgets); it carries nothing
- * private, because a request WITH a session cookie never stores a copy (the
- * `missing` rule below). `Vary: cookie` was tried and makes Vercel store nothing.
- * Stage 1 is one article. Widening needs this solved first (client-side auth
- * state in the public chrome, or paths no signed-in reader visits).
+ * SIGNED-IN READERS (measured on a preview and in production, 21.12): the CDN key has
+ * no cookie in it, so a request that carries a Supabase session cookie can be handed
+ * the cookie-less copy while one is stored. It carries nothing private, because a
+ * request WITH a session cookie never stores a copy (the `missing` rule below), and
+ * the logged-out chrome (consent notice, contact widgets) is removed in the browser
+ * by lib/auth/session-hint.ts. `Vary: cookie` was tried and makes Vercel store nothing.
  *
  * OFF BY DEFAULT: an empty rollout yields no rule, so every response is
  * byte-for-byte what it is today.
@@ -43,10 +41,77 @@ export const VARIANT_CDN_CACHE = 's-maxage=3600, stale-while-revalidate=86400'
 export const VARIANT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, x-vercel-ip-country'
 
 /**
- * STAGE 1: exact paths of anonymous English articles. Widening is a code change
- * Oren merges after the canary has been measured. Empty switches the feature off.
+ * Fallback and canary: exact paths cached even when the article list cannot be
+ * read at build time. Empty list AND no article rollout switches the feature off.
  */
 export const VARIANT_ROLLOUT_PATHS: readonly string[] = ['/en/articles/heading-structure-for-seo-how-to-use-h1-h2-and-h3-headings']
+
+/**
+ * STAGE 2: published blog articles of these languages, as they exist when the site
+ * is built. The list is read from the database at build time, so a slug that is not
+ * published yet (or never was) is never covered: a request for it stays dynamic and
+ * cannot leave a "not found" page in the CDN. Hebrew is not here on purpose: its
+ * articles live at /articles/<slug> with no language in the URL, so the visitor's
+ * language cookie and Accept-Language could still change the page (ruling: a
+ * language cookie makes a request ineligible when the language is not in the URL).
+ * Empty switches stage 2 off.
+ */
+export const VARIANT_ARTICLE_LOCALES: readonly string[] = ['en', 'es', 'pt-BR', 'fr', 'it', 'ja', 'de', 'nl', 'pl', 'ko']
+
+/**
+ * Query parameters that make a request ineligible. `lang` makes the proxy set the
+ * language cookie (a Set-Cookie must never be cached); the rest are the usual
+ * attribution parameters (ruling: ineligible).
+ */
+export const VARIANT_EXCLUDED_QUERY: readonly string[] = [
+  'lang', 'ref', 'aff', 'via', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+  'gclid', 'fbclid', 'msclkid',
+]
+
+const SLUG = /^[a-z0-9][a-z0-9-]*$/
+/** The built regex of one `source` may not pass 4096 characters (Next refuses the build); stay far below. */
+const MAX_ALTERNATION_CHARS = 2400
+
+export interface ArticleRow { locale: string; slug: string }
+
+/** Cacheable article paths from database rows. Anything unexpected is dropped, never guessed. */
+export function articlePaths(rows: readonly ArticleRow[], locales: readonly string[] = VARIANT_ARTICLE_LOCALES): string[] {
+  const allowed = new Set(locales)
+  const out = new Set<string>()
+  for (const r of rows) {
+    if (!r || typeof r.locale !== 'string' || typeof r.slug !== 'string') continue
+    if (!allowed.has(r.locale) || !SLUG.test(r.slug)) continue
+    out.add(`/${r.locale}/articles/${r.slug}`)
+  }
+  return [...out].sort()
+}
+
+/**
+ * Published article paths, read once at build time with the public (anon) key under
+ * RLS, which is exactly what the page itself uses. ANY problem (no key, timeout,
+ * non-200, malformed body) returns [] and the fallback paths apply.
+ */
+export async function fetchRolloutPaths(
+  supabaseUrl: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  anonKey: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  fetchImpl: typeof fetch = fetch,
+  locales: readonly string[] = VARIANT_ARTICLE_LOCALES,
+): Promise<string[]> {
+  if (locales.length === 0 || !supabaseUrl || !anonKey) return []
+  try {
+    const url = `${supabaseUrl.replace(/\/$/, '')}/rest/v1/articles?select=locale,slug&is_published=eq.true&limit=5000`
+    const res = await fetchImpl(url, {
+      headers: { apikey: anonKey, authorization: `Bearer ${anonKey}` },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!res.ok) return []
+    const rows: unknown = await res.json()
+    if (!Array.isArray(rows)) return []
+    return articlePaths(rows as ArticleRow[], locales)
+  } catch {
+    return []
+  }
+}
 
 /**
  * STAGE 1: only these countries are served from the cache. Israel and the US are
@@ -67,8 +132,38 @@ export function sessionCookieNames(supabaseUrl: string | undefined): string[] {
 export interface HeaderRule {
   source: string
   has: { type: 'header'; key: string; value: string }[]
-  missing: { type: 'cookie'; key: string }[]
+  missing: ({ type: 'cookie'; key: string } | { type: 'query'; key: string })[]
   headers: { key: string; value: string }[]
+}
+
+const ARTICLE_PATH = /^\/([A-Za-z-]+)\/articles\/([a-z0-9][a-z0-9-]*)$/
+
+/** Sources for a list of paths: article paths grouped per language into `:slug(a|b|c)` chunks, anything else exact. */
+export function ruleSources(paths: readonly string[]): string[] {
+  const exact: string[] = []
+  const byLocale = new Map<string, string[]>()
+  for (const p of [...new Set(paths)].sort()) {
+    const m = ARTICLE_PATH.exec(p)
+    if (!m) { exact.push(p); continue }
+    byLocale.set(m[1], [...(byLocale.get(m[1]) ?? []), m[2]])
+  }
+  const sources = [...exact]
+  for (const [locale, slugs] of byLocale) {
+    let chunk: string[] = []
+    let size = 0
+    const flush = () => {
+      if (chunk.length === 0) return
+      // One slug is a plain path; several are an alternation. `:slug(...)` matches the whole segment only.
+      sources.push(chunk.length === 1 ? `/${locale}/articles/${chunk[0]}` : `/${locale}/articles/:slug(${chunk.join('|')})`)
+      chunk = []; size = 0
+    }
+    for (const slug of slugs) {
+      if (size + slug.length + 1 > MAX_ALTERNATION_CHARS) flush()
+      chunk.push(slug); size += slug.length + 1
+    }
+    flush()
+  }
+  return sources
 }
 
 /** The next.config `headers()` entries for the current rollout. */
@@ -81,13 +176,21 @@ export function countryCacheRules(
   const cookies = sessionCookieNames(supabaseUrl)
   // No cookie names means the session cannot be recognised: serve nothing from the cache.
   if (cookies.length === 0) return []
-  return paths.map((source) => ({
+  return ruleSources(paths).map((source) => ({
     source,
-    has: [{ type: 'header', key: VARIANT_COUNTRY_HEADER, value: `(${countries.join('|')})` }],
-    missing: cookies.map((key) => ({ type: 'cookie' as const, key })),
+    has: [{ type: 'header' as const, key: VARIANT_COUNTRY_HEADER, value: `(${countries.join('|')})` }],
+    missing: [
+      ...cookies.map((key) => ({ type: 'cookie' as const, key })),
+      ...VARIANT_EXCLUDED_QUERY.map((key) => ({ type: 'query' as const, key })),
+    ],
     headers: [
       { key: VARIANT_CDN_HEADER, value: VARIANT_CDN_CACHE },
       { key: 'Vary', value: VARIANT_VARY },
     ],
   }))
+}
+
+/** What next.config passes to countryCacheRules: the database list plus the fallback/canary paths. */
+export async function rolloutPaths(): Promise<string[]> {
+  return [...new Set([...VARIANT_ROLLOUT_PATHS, ...(await fetchRolloutPaths())])]
 }
