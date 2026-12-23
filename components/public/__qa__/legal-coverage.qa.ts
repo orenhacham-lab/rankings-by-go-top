@@ -322,6 +322,13 @@ check('MUTATION — an English-only extra section is caught', pages.he.terms.h2 
     // Buyer Terms, which Merchant Terms 3.8 obliges us to put in front of a buyer
     // before a transaction, so the terms link it; the reader clicks it, and we
     // send nothing of theirs to it.
+    // Wix's media host. lib/site-platforms/wix.ts builds a URL from it only as a
+    // fallback for an image that is already in the customer's own Wix media, and the
+    // URL goes into the customer's post. We send nothing to it and never read from
+    // it; the only call to Wix is to www.wixapis.com, which is in RECIPIENTS above
+    // and in both policies. If a server-side fetch of this host is ever added, this
+    // ruling no longer holds and it goes back to the legal thread.
+    'static.wixstatic.com': 'not sent anything and not read by us: wix.ts only builds a URL string from it, as a fallback, for an image already in the customer’s own Wix media, and the URL goes into their post',
     'docs.creem.io': 'a documentation link cited in a code comment; not fetched',
     // OpenStreetMap's copyright page, which using their tiles obliges us to link
     // from the map. It is the attribution itself: the reader may click it, and we
@@ -339,9 +346,9 @@ check('MUTATION — an English-only extra section is caught', pages.he.terms.h2 
     // govern that purchase (section 6A) and their contract forbids a seller to
     // guarantee anything conflicting with theirs. A link the buyer follows;
     // nothing of theirs is sent to it from our side.
-    'support.clickbank.com': 'ClickBank\u2019s own return policy, linked as the policy governing a purchase made through them; not fetched',
-    'www.clkbank.com': 'ClickBank\u2019s order-support page, linked for the buyer to reach the reseller; not fetched',
-    'www.creem.io': 'Creem\u2019s own Buyer Terms, linked for the customer to read; not fetched',
+    'support.clickbank.com': 'ClickBank’s own return policy, linked as the policy governing a purchase made through them; not fetched',
+    'www.clkbank.com': 'ClickBank’s order-support page, linked for the buyer to reach the reseller; not fetched',
+    'www.creem.io': 'Creem’s own Buyer Terms, linked for the customer to read; not fetched',
     // Our own listing on a third-party AI-tool index, named in the
     // Organization's `sameAs` (lib/seo/organization.ts) so a resolver can tie
     // the profile to this entity. A URL printed in markup for a reader to
@@ -430,13 +437,13 @@ check('MUTATION — an English-only extra section is caught', pages.he.terms.h2 
     // claim themselves on the day they read it. The links are nofollow and open
     // in a new tab; nothing of the visitor's is sent to them by us, and the
     // visitor only reaches them by clicking.
-    'www.semrush.com': 'a competitor\u2019s own page, linked as the source of a dated claim about them; not fetched',
-    'yoast.com': 'a competitor\u2019s own page, linked as the source of a dated claim about them; not fetched',
-    'rankmath.com': 'a competitor\u2019s own page, linked as the source of a dated claim about them; not fetched',
-    'surfer.ai': 'a competitor\u2019s own page, linked as the source of a dated claim about them; not fetched',
-    'www.brightlocal.com': 'a competitor\u2019s own page, linked as the source of a dated claim about them; not fetched',
-    'writesonic.com': 'a competitor\u2019s own page, linked as the source of a dated claim about them; not fetched',
-    'wordpress.org': 'a competitor\u2019s own plugin listing, linked as the source of a dated claim about them; not fetched',
+    'www.semrush.com': 'a competitor’s own page, linked as the source of a dated claim about them; not fetched',
+    'yoast.com': 'a competitor’s own page, linked as the source of a dated claim about them; not fetched',
+    'rankmath.com': 'a competitor’s own page, linked as the source of a dated claim about them; not fetched',
+    'surfer.ai': 'a competitor’s own page, linked as the source of a dated claim about them; not fetched',
+    'www.brightlocal.com': 'a competitor’s own page, linked as the source of a dated claim about them; not fetched',
+    'writesonic.com': 'a competitor’s own page, linked as the source of a dated claim about them; not fetched',
+    'wordpress.org': 'a competitor’s own plugin listing, linked as the source of a dated claim about them; not fetched',
     'biz.yelp.com': 'a directory named in advice text; not contacted',
     'business.trustpilot.com': 'a directory named in advice text; not contacted',
     'businessconnect.apple.com': 'a directory named in advice text; not contacted',
