@@ -142,11 +142,27 @@ export function tokenForms(word: string): string[] {
   return [...forms]
 }
 
+// tokenForms is a pure function of one word, and the overlap check calls wordsMatch
+// for every candidate word against every indexed entry (tens of thousands of pairs per
+// idea), so each word's forms are worked out once and kept. Bounded so a long-lived
+// instance cannot grow without limit; clearing it only costs recomputation.
+const FORMS_CACHE_MAX = 50_000
+const formsCache = new Map<string, { list: readonly string[]; set: ReadonlySet<string> }>()
+function cachedForms(word: string): { list: readonly string[]; set: ReadonlySet<string> } {
+  let hit = formsCache.get(word)
+  if (!hit) {
+    if (formsCache.size >= FORMS_CACHE_MAX) formsCache.clear()
+    const list = tokenForms(word)
+    hit = { list, set: new Set(list) }
+    formsCache.set(word, hit)
+  }
+  return hit
+}
+
 export function wordsMatch(a: string, b: string): boolean {
   if (a === b) return true
-  const fa = tokenForms(a)
-  const fb = new Set(tokenForms(b))
-  return fa.some((f) => fb.has(f))
+  const fb = cachedForms(b).set
+  return cachedForms(a).list.some((f) => fb.has(f))
 }
 
 /**
