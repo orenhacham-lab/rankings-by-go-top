@@ -72,6 +72,7 @@ import { newRunCostController } from '@/lib/content/recommendations/run-cost-con
 import type { TopicSuggestion } from '@/lib/content/recommendations/types'
 import { isGscReadOnlyEnabled } from '@/lib/gsc/config'
 import { loadOverlapIndex } from '@/lib/content/cannibalization/load'
+import { measureCpu, startCpuJob } from '@/lib/observability/cpu-measure'
 import { checkOverlap, skipOverlapping, SITE_AND_PLAN_KINDS, type OverlapIndex, type OverlapKind } from '@/lib/content/cannibalization/check'
 import { mainPhrase, subjectWords } from '@/lib/content/cannibalization/normalize'
 import { buildSiteVocabulary } from '@/lib/content/recommendations/engine'
@@ -314,8 +315,8 @@ function defaultDeps(admin: Admin): TopUpDeps {
     siteVocab: async (scope) => buildSiteVocabulary(admin, scope.projectId, await readMerchantTrackedKeywords(admin, scope.projectId), scope.userId),
     generate: async (scope) => {
       const controller = newRunCostController('standard', randomUUID(), MODEL_TARGET_COUNT)
-      const run = await generateFromBriefs(admin, { projectId: scope.projectId, targetCount: MODEL_TARGET_COUNT, qualityMode: 'standard', userId: scope.userId }, controller)
-      const guard = await buildKeywordGuard(admin, scope.projectId)
+      const run = await measureCpu('topup-generateFromBriefs', () => generateFromBriefs(admin, { projectId: scope.projectId, targetCount: MODEL_TARGET_COUNT, qualityMode: 'standard', userId: scope.userId }, controller))
+      const guard = await measureCpu('topup-keywordGuard', () => buildKeywordGuard(admin, scope.projectId))
       const existingPages = Array.from(guard.entityOwners).map((n) => ({ name: n, pageType: 'unknown' as const }))
       const finalized = finalizeRecommendationAttempt({ guard, existingPages }, run.suggestions)
       // An article queue takes articles only (the approve-and-queue route's rule).
@@ -519,6 +520,9 @@ export async function runTopicTopUp(
   if (slot < 0) return EMPTY('outside_window')
 
   const summary = EMPTY('ran')
+  // Measurement only (22 Dec 2026): one pass of this run measured 110 s of CPU against 2-4 s for the others;
+  // the laps below say which phase it is. A lap prints only when it took 500 ms or more.
+  const cpuJob = startCpuJob('topic-topup')
   // The keys of the active projects and pools: the only owner-less reads, ids only.
   const { data: projectRows, error: projErr } = await admin.from('projects').select('id, user_id, language, is_active')
     .eq('is_active', true).order('created_at', { ascending: true }).limit(MAX_PROJECT_ROWS)
@@ -634,6 +638,7 @@ export async function runTopicTopUp(
   // An empty queue first, then a plan with nothing left to approve, then a plan that
   // is only old stock: each is a month the merchant would otherwise see nothing new in.
   const candidates = stillShort.length > 0 ? stillShort : thinPlans.length > 0 ? thinPlans : stalePlans
+  cpuJob.lap('projectsLoop')
   if (slot > 0 && candidates.length > 0) {
     // 15 November 2026 — THE NEEDIEST PROJECT FIRST, STILL ROTATING. `slot % length`
     // alone treats a project missing twelve ideas and one missing a single idea as
@@ -650,13 +655,18 @@ export async function runTopicTopUp(
         if (await deps.modelAllowed(scope.userId)) {
           summary.modelProjects++
           const generated = await deps.generate(scope)
+          cpuJob.lap('generate')
           const index = pick.index ?? await deps.loadIndex(scope)
+          cpuJob.lap('loadIndex')
           const fresh = skipOverlapping(index, generated.suggestions, SKIP_KINDS_NEW)
+          cpuJob.lap('skipOverlapping')
           summary.skippedOverlap += generated.suggestions.length - fresh.length
           if (fresh.length > 0) {
             const persisted = await insertPendingIdeas(admin, { projectId: scope.projectId, userId: scope.userId, batchId: randomUUID(), source: 'hybrid', suggestions: fresh, requestedTier: 'standard', modelUsed: generated.modelUsed })
             summary.modelIdeas += persisted?.inserted ?? 0
+            cpuJob.lap('insertPendingIdeas')
             await refillFromIdeas(admin, deps, scope, pick.project, pick.pool, pick.target, index, summary, { deadlineAt: options.deadlineAt })
+            cpuJob.lap('refillFromIdeas')
           }
         }
       } catch {
