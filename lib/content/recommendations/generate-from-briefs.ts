@@ -72,6 +72,7 @@ import { normalizeToSearchPhrase, isSearchPhraseQuality, keywordPreservesSubject
 import type { RunCostController } from './run-cost-controller'
 import type { TopicSuggestion } from './types'
 import { REASON_TEXT, demandSentence } from './reason-text'
+import { startCpuJob } from '@/lib/observability/cpu-measure'
 
 type Admin = ReturnType<typeof createAdminClient>
 
@@ -435,6 +436,8 @@ export async function prepareBriefRun(
   controller: RunCostController,
 ) {
   const loadErrors: string[] = []
+  // Measurement only: per-stage CPU laps (printed at 500 ms or more).
+  const cpuLap = startCpuJob('brief-prepare')
 
   // ── 1) Evidence inventory (project-scoped; failures RECORDED, never silent) ──
   const { data: proj } = await admin.from('projects').select('business_name, target_domain, language, country').eq('id', input.projectId).maybeSingle()
@@ -444,6 +447,7 @@ export async function prepareBriefRun(
 
   const guard = await buildKeywordGuard(admin, input.projectId)
 
+  cpuLap.lap('keywordGuard')
   const tracked: string[] = []
   try { const { data } = await admin.from('tracking_targets').select('keyword').eq('project_id', input.projectId); for (const r of (data ?? []) as { keyword: string }[]) if (r.keyword) tracked.push(r.keyword) } catch (e) { loadErrors.push(`tracking_targets:${(e as Error)?.message?.slice(0, 60) ?? 'error'}`) }
 
@@ -482,6 +486,7 @@ export async function prepareBriefRun(
       for (const r of results ?? []) if (r?.keyword?.trim()) { keywordResearch.push({ query: r.keyword, volume: r.avgMonthlySearches ?? null }); krLiveFetched++ }
     } catch (e) { loadErrors.push(`keyword_research_live:${((e as Error)?.message ?? 'error').slice(0, 80)}`) }
   }
+  cpuLap.lap('keywordResearch')
   const searchVolumeValues = keywordResearch.filter((k) => (k.volume ?? 0) > 0).length
 
   const PAGE_TYPE_ALIASES: Record<string, EntityPageType> = { collection: 'category', blog: 'post', item: 'product' }
@@ -588,6 +593,7 @@ export async function prepareBriefRun(
   let competitorQueriesFiltered = 0
   for (const kr of keywordResearch) if (classifyKeywordEntity(kr.query, brandSafety) === 'suspected_external_business') competitorQueriesFiltered++
 
+  cpuLap.lap('evidenceLoad')
   // ── 2) Shared validation context (same proven derivations as the old engine) ──
   const existingPages: ExistingPageSignal[] = Array.from(guard.entityOwners).map((n) => ({ name: n, pageType: 'unknown' as const }))
   const coveredKeys = new Set<string>([...guard.keywords, ...guard.contentKeywords].map((k) => normalizeText(k)))
@@ -665,6 +671,7 @@ export async function prepareBriefRun(
     ...entities.filter((e) => e.type != null && INDEXED_ARTICLE_TYPES.has(e.type)).map((e) => ({ sig: topicSignature(e.name, 'informational'), source: 'indexed_article' as const })),
   ]
 
+  cpuLap.lap('validationContext')
   // ── 3) Deterministic brief pool (pre-AI validation inside) ──────────────────
   // Brief subjects must come from REAL evidence: category-derived focus areas
   // qualify, but the name+domain fallback label (used only when a project has no
@@ -685,6 +692,7 @@ export async function prepareBriefRun(
     attributeTokens,
   })
 
+  cpuLap.lap('briefPool')
   // ── 4) Model path (explicit; downgrade always recorded, never silent) ────────
   const modelPath = await resolveRunModel(input.qualityMode ?? 'standard')
   const modelConfigHolder: { value: BriefRunDiagnostics['modelConfig'] } = { value: null }
@@ -742,6 +750,7 @@ export async function prepareBriefRun(
     ? prioritizeBriefsForSynthesis([...pool, ...gscIntegration.gscBriefs], { pillars: buildBusinessPillars({ trackedKeywords: tracked, projectFocus: projectFocusForBriefs, entities }) })
     : pool
 
+  cpuLap.lap('gscBriefs')
   // ── 4b) CONSTRAINED DISCOVERY (RC3) — ONE batched call, only for a deficit ──
   // Runs at the EXACT pre-split point: right after pool construction (now the COMBINED
   // normal+GSC pool), gated on the same deficit condition, accounted through the same
@@ -905,6 +914,7 @@ export async function synthesizeFromSnapshot(
   // relative to it (see brand-safety.unknownLatinTokens).
   const contentScript = scriptOfContentLanguage(language)
 
+  const cpuRounds = startCpuJob('brief-rounds')
   const shadow_rejected_by_reason: Record<string, number> = {}
   const shadow = (r: string) => { shadow_rejected_by_reason[r] = (shadow_rejected_by_reason[r] ?? 0) + 1 }
 
@@ -1589,7 +1599,9 @@ export async function synthesizeFromSnapshot(
 
   if (workingPool.length === 0) stop = 'insufficient_inventory'
 
+  cpuRounds.lap('beforeRounds')
   for (let round = 1; round <= maxSynthesisRounds && !stop; round++) {
+    cpuRounds.lap(`round${round - 1}`)
     // The bounded refill is the round BEYOND the per-attempt allowance (round 3 no-discovery, round 2
     // with discovery). The Flash fallback (allowRefill=false) never has one. Uses the per-attempt
     // ordinal — NEVER the global call ordinal — so the Flash fallback's first call is never a refill.
@@ -1900,5 +1912,8 @@ export async function generateFromBriefs(
   controller: RunCostController,
 ): Promise<{ suggestions: TopicSuggestion[]; diagnostics: BriefRunDiagnostics }> {
   const snapshot = await prepareBriefRun(admin, input, controller)
-  return synthesizeFromSnapshot(snapshot, controller)
+  const synth = startCpuJob('brief-synthesize')
+  const out = await synthesizeFromSnapshot(snapshot, controller)
+  synth.lap('synthesize')
+  return out
 }
