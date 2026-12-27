@@ -189,7 +189,7 @@ function main() {
   //   next          16.4.6  — unauthenticated RCE in `use cache` typed-array
   //                           returns, SSRF and RCE in image optimization,
   //                           SSG/ISR cache poisoning, Draft-Mode content leak
-  //   sanitize-html 2.18.1  — three XSS bypasses; this is what cleans the HTML
+  //   sanitize-html 2.19.0  — XSS bypasses (latest: SMIL attributeName extra-colon, GHSA-8g6g-w2rq-xcmc); this is what cleans the HTML
   //                           every generated article publishes to a merchant
   //   sharp         0.35.5  — librsvg CVE-2026-96889 in the bundled libvips
   //   nodemailer    10.5.0  — TLS verification bypass on OAuth2 token fetch,
@@ -199,10 +199,10 @@ function main() {
   //                           by jspdf, so it is pinned through `overrides`)
   //   source-map-js 1.2.2   — event-loop DoS (pinned through `overrides`)
   const FLOORS: Record<string, [number, number, number]> = {
-    next: [16, 4, 6], 'sanitize-html': [2, 18, 1], sharp: [0, 35, 5], nodemailer: [10, 5, 0],
+    next: [16, 4, 6], 'sanitize-html': [2, 19, 0], sharp: [0, 35, 5], nodemailer: [10, 5, 0],
   }
   const OVERRIDE_FLOORS: Record<string, [number, number, number]> = {
-    dompurify: [3, 5, 1], 'source-map-js': [1, 2, 2], ws: [8, 23, 1],
+    dompurify: [3, 5, 1], 'source-map-js': [1, 2, 2], ws: [8, 23, 1], 'es-toolkit': [1, 54, 0],
   }
   const pkg = JSON.parse(read('package.json')) as {
     dependencies: Record<string, string>
