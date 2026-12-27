@@ -726,6 +726,7 @@ export async function prepareBriefRun(
     kr_live_fetched: krLiveFetched,
   }
 
+  cpuLap.lap('modelPath')
   // ── 4a) Stage E3A — additive, flag-gated GSC evidence, BEFORE constrained discovery ──
   // Disabled → zero GSC reads, no mutation, and prioritizedPool = pool (byte-identical to
   // today). Enabled → eligible GSC content-gap opportunities are re-guarded, merged into an
@@ -822,6 +823,7 @@ export async function prepareBriefRun(
   // The pages decide whether this project is gated; the merchant's own tracked
   // keywords only widen which kinds of place count as theirs (service-object.ts).
   const servedObjects = ownedServiceObjects(entities.map((e) => e.name), tracked)
+  cpuLap.lap('discoveryAndRest')
 
   return {
     servedObjects,
@@ -1643,6 +1645,7 @@ export async function synthesizeFromSnapshot(
       controller,
       { source: 'brief_synthesis', callPurpose: round === 1 ? 'primary' : 'refill', requestedIdeaCount: batch.length },
     )
+    cpuRounds.lap(`round${round}-modelCall`)
     const rd: BriefRoundDiagnostics = { round, model: res.modelUsed ?? effectiveModel, briefs_sent: batch.length, provider_ok: res.ok, provider_failed_briefs: 0, providerStatus: res.providerStatus ?? null, providerErrorType: res.errorType ?? null, sanitizedProviderMessage: res.errorMessage ?? null, finishReason: res.finishReason ?? null, textPresent: res.textPresent ?? false, textLength: res.textLength ?? 0, emitted: 0, polished: 0, skipped_by_model: 0, missing_from_response: 0, dropped_items: 0, not_processed: 0, accepted: 0, repaired: 0, rejected_by_reason: {}, marginal_yield: 0, synthesis_failure: null, synthesisResponse: null }
     rounds.push(rd)
     if (modelConfigHolder.value === null && res.modelConfig) modelConfigHolder.value = { model: res.modelConfig.model, thinkingMode: res.modelConfig.thinkingMode, thinkingBudget: res.modelConfig.thinkingBudget, maxOutputTokens: res.modelConfig.maxOutputTokens }
