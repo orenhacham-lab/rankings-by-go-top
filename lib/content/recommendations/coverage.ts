@@ -457,9 +457,12 @@ export function assessNeedCannibalization(topic: TopicNeed, existing: ExistingCo
     // distinction is a documented semantic limitation).
     // PROVENANCE-aware corroboration: exclude THIS doc's own contribution so it
     // cannot self-corroborate its unmatched entity ("סוסים" from a horse article).
-    const docVocab = provenance ? vocabExcludingSource(provenance, doc.sourceKey ?? '') : projectVocab
-    const foreign = unmatchedDocEntities(docText, `${topic.primaryKeyword} ${topic.title}`, docVocab)
+    // Computed only for a doc that becomes a match: `foreign` is read nowhere else, and
+    // for every 'distinct' doc it was thrown away after a full pass over the project
+    // vocabulary (a production top-up spent ~50 s of CPU a day here).
     if (mt !== 'distinct') {
+      const docVocab = provenance ? vocabExcludingSource(provenance, doc.sourceKey ?? '') : projectVocab
+      const foreign = unmatchedDocEntities(docText, `${topic.primaryKeyword} ${topic.title}`, docVocab)
       matches.push({ existingTitle: doc.title || (doc.focusKeyword ?? ''), url: doc.url ?? null, matchType: mt, score: Number(Math.max(covTopic, covDoc).toFixed(2)), sharedNeed: shared2.slice(0, 6), basisPageType: doc.type ?? null, ...(foreign.length ? { unmatchedEntities: foreign.slice(0, 6) } : {}) })
       if (rank[mt] > rank[best]) best = mt
     }
