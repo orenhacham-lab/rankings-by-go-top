@@ -88,6 +88,17 @@ const GENERIC_TOKENS: ReadonlySet<string> = new Set(['crawler', 'crawl', 'bot', 
 const REFUSED_SCRAPERS = /groviqo/i
 
 /**
+ * Commercial SEO-tool crawlers that sell our pages' data to their customers and send
+ * no visitors: SemrushBot, AhrefsBot, Barkrowler and DataForSeoBot together were about
+ * 340 requests a day, all billed as function or proxy invocations (29 Dec 2026).
+ * Oren asked on 15 Dec 2026 to block bots that are not search engines. These are none of
+ * Google, Bing, an AI answer engine or an AI crawler, and the list is deliberately
+ * short and named: nothing generic. "AhrefsSiteAudit" (the audit Oren runs on his own
+ * site) is a different agent and does not match "ahrefsbot".
+ */
+const REFUSED_SEO_TOOLS = /semrushbot|ahrefsbot|barkrowler|dataforseobot/i
+
+/**
  * The anonymous scraper measured on 27 Nov 2026: about 60% of all requests,
  * a Chrome-looking Mozilla agent whose only machine marker is the bare word
  * "crawler" (no product name, no contact URL). Every named crawler (Googlebot,
@@ -98,6 +109,7 @@ const REFUSED_SCRAPERS = /groviqo/i
 export function isAnonymousCrawler(userAgent: string | null | undefined): boolean {
   const ua = userAgent ?? ''
   if (REFUSED_SCRAPERS.test(ua)) return true
+  if (REFUSED_SEO_TOOLS.test(ua)) return true
   if (classifyUserAgent(ua) !== 'other-bot') return false
   return botToken(ua).toLowerCase() === 'crawler' && /^Mozilla\/5\.0/i.test(ua.trim()) && /Chrome\//.test(ua)
 }

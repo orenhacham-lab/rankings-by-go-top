@@ -100,5 +100,14 @@ Disallow: /dashboard
 Disallow: /api
 Allow: /api/public/
 
+# Commercial SEO-tool crawlers: they sell our pages' data to others and send no visitors.
+# The proxy also refuses them (lib/observability/request-sample.ts); this lets one that
+# obeys robots.txt stop asking. Named exactly, so no search engine or AI crawler is touched.
+User-agent: SemrushBot
+User-agent: AhrefsBot
+User-agent: Barkrowler
+User-agent: DataForSeoBot
+Disallow: /
+
 # Sitemap location — global, belongs to no group.
 Sitemap: https://www.gotopseo.com/sitemap.xml

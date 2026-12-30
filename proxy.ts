@@ -30,7 +30,9 @@ export async function proxy(request: NextRequest) {
   // An anonymous scraper posing as Chrome was ~60% of all requests (27 Nov
   // 2026) and every page view is a billed function call. Refuse it at once;
   // named crawlers (search and AI) never match. API routes are left alone.
-  if (!pathname.startsWith('/api/') && isAnonymousCrawler(request.headers.get('user-agent'))) {
+  // /robots.txt stays readable: a crawler that reads its Disallow stops asking, one that
+  // gets a 403 for it may assume everything is allowed and keep coming.
+  if (!pathname.startsWith('/api/') && pathname !== '/robots.txt' && isAnonymousCrawler(request.headers.get('user-agent'))) {
     return new NextResponse(null, { status: 403, headers: { 'cache-control': 'no-store' } })
   }
 
