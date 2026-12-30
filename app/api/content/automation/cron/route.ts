@@ -273,7 +273,10 @@ async function handle(request: Request): Promise<Response> {
     // cannot write (lib/content/seo-backfill-isolated.ts). Production only,
     // isolated: it never throws.
     cpuJob.lap('runIsolatedShopifySeoBackfill')
-    await runIsolatedSeoBackfillSample(undefined, { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
+    // Once a day (the Vercel cron's call), not every pass. It is a read-only diagnostic whose
+    // ten-article sample converged weeks ago, and each pass paid 0.5-0.8 s of CPU to load it
+    // (measured 30 Dec 2026 in the per-step laps above, 24 times a day).
+    if (dailyStallCheck) await runIsolatedSeoBackfillSample(undefined, { startedAtMs: Date.parse(startedAt), maxDurationMs: maxDuration * 1000 })
     // Once a week, on Sunday at 06:00 UTC (after the 05:00 GSC sync): the reading
     // of our own blog. The outcome engine and the cannibalisation table were both
     // pure and both unreachable — nothing called them. This logs what they say:
