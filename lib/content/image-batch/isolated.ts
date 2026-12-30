@@ -24,10 +24,21 @@ export type IsolatedImageBatchOutcome =
 
 export async function runIsolatedInlineImageBatch(
   run: () => Promise<CollectImagesResult> = async () => {
-    const [{ createAdminClient }, { runInlineImageBatchPass }] = await Promise.all([
-      import('@/lib/supabase/admin'), import('./inline-image-batch'),
-    ])
-    return runInlineImageBatchPass(createAdminClient())
+    const { createAdminClient } = await import('@/lib/supabase/admin')
+    const admin = createAdminClient()
+    // Nothing in flight, nothing to collect. This is the usual state (about
+    // seven jobs a day against 24 passes), and the pass below is expensive to
+    // merely START: loading ./inline-image-batch pulls in the Gemini client and
+    // its dependency tree (0.8-2.0 s of CPU on a cold instance, measured in the
+    // per-step laps on 30 Dec 2026). A failed or odd answer falls through to the
+    // full pass, so this can only skip work that would have found no job.
+    const { data, error } = await admin
+      .from('inline_image_batch_requests').select('id').eq('status', 'submitted').limit(1)
+    if (!error && Array.isArray(data) && data.length === 0) {
+      return { jobsChecked: 0, stored: 0, failed: 0, stillRunning: 0 }
+    }
+    const { runInlineImageBatchPass } = await import('./inline-image-batch')
+    return runInlineImageBatchPass(admin)
   },
   opts: { env?: Record<string, string | undefined>; enabled?: (env: NodeJS.ProcessEnv) => boolean } = {},
 ): Promise<IsolatedImageBatchOutcome> {
