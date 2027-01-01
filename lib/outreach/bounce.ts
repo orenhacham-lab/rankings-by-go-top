@@ -132,7 +132,9 @@ const PROSE_RECIPIENT = [
   /\byour message to\s+<?([^\s<>,;]+@[^\s<>,;]+)>?\s+(?:couldn|could not|was|wasn|has)/i,
   // Gmail and others: `The response was: ... to <addr>` is too loose; this is the
   // one form that names the address as the delivery target.
-  /\bdelivery to the following recipients? failed permanently:\s*<?([^\s<>,;]+@[^\s<>,;]+)>?/i,
+  /\bdelivery to the following recipients? failed permanently:\s*<?([^\s<>,;]+@[^\s<>,;]+)>?/i,  // Hostinger relay, the one our own mailbox actually receives (Dec 2026, four
+  // bounces read as not ours): `from oren@... and addressed to <addr>.` + `Status: 550`.
+  /\band addressed to\s+<?([^\s<>,;]+@[^\s<>,;]*[^\s<>,;.])/i,
 ]
 
 /**

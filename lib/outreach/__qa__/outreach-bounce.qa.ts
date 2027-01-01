@@ -202,6 +202,9 @@ async function main() {
   check('B10: a report that arrives only by subject, from no daemon, is still read',
     classifyDelivery({ sender: 'bounces-x@mail.example', subject: 'Undeliverable: a question', body: bounceBody(PROSPECT) })?.kind === 'hard_bounce')
 
+  const hostingerReport = 'The message was received at Wed, 30 Dec 2026 20:15:29 +0000\r\nfrom oren@trygotopseo.com and addressed to paul@graniteworks.com.\r\nStatus: 550 giving up after 2 attempts: no MX record\r\n\r\nThe message will be deleted from the queue.'
+  check('H1: the Hostinger relay report names its recipient in "addressed to"',
+    recipientIn(hostingerReport) === 'paul@graniteworks.com')
   check('B11: X-Failed-Recipients is read when there is no DSN block',
     recipientIn(`X-Failed-Recipients: ${PROSPECT}\n\n550 no such user`) === PROSPECT)
   // Our own address is in every bounce body, as the sender being reported to.
@@ -480,6 +483,13 @@ Subject: a question about Store Example's organic traffic
   )
   check('B13-MUT: without the prose patterns both real bounces go unattributed',
     mutProse === true)
+
+  const mutAddressed = await withMutant<{ recipientIn: typeof recipientIn }, boolean>(
+    'lib/outreach/bounce.ts',
+    [[/  \/\\band addressed to\\s\+/, '  /\\bnever matches\\s+']],
+    (m) => m.recipientIn(hostingerReport) === null,
+  )
+  check('H1-MUT: without that pattern the report is again read as not ours', mutAddressed === true)
 
   const mutClose = await withMutant<{ handleInboundReply: typeof handleInboundReply }, boolean>(
     'lib/outreach/inbound.ts',
