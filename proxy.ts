@@ -14,8 +14,11 @@ import {
   restrictionForRequest, sanctionsNotice,
 } from '@/lib/sanctions/guard'
 import { isAnonymousCrawler, logRequestSample } from '@/lib/observability/request-sample'
+import { createBurstLimiter, clientIp } from '@/lib/security/burst-limit'
 import { noteRequestForCpu } from '@/lib/observability/cpu-measure'
 import { CRAWLER_CACHE_HEADER, CRAWLER_CDN_CACHE, CRAWLER_PARAM, isCacheableCrawlerRequest } from '@/lib/crawler-cache'
+
+const burstLimiter = createBurstLimiter()
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -34,6 +37,16 @@ export async function proxy(request: NextRequest) {
   // gets a 403 for it may assume everything is allowed and keep coming.
   if (!pathname.startsWith('/api/') && pathname !== '/robots.txt' && isAnonymousCrawler(request.headers.get('user-agent'))) {
     return new NextResponse(null, { status: 403, headers: { 'cache-control': 'no-store' } })
+  }
+
+  // A browser-shaped client walking pages faster than a person can read (measured 31 Dec 2026:
+  // the whole rise of the daily CPU). Refused before the page renders. Nothing is stored or
+  // logged with the address; prefetch, RSC and server-action fetches and named crawlers never count.
+  if (burstLimiter.check({
+    method: request.method, pathname, userAgent: request.headers.get('user-agent'), ip: clientIp(request.headers),
+    isFrameworkFetch: request.headers.has('rsc') || request.headers.has('next-router-prefetch') || request.headers.has('next-action'),
+  })) {
+    return new NextResponse(null, { status: 429, headers: { 'cache-control': 'no-store', 'retry-after': '300' } })
   }
 
   // TEMPORARY (with the sampler): the matcher below now lets /api through only
