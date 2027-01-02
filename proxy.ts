@@ -15,10 +15,13 @@ import {
 } from '@/lib/sanctions/guard'
 import { isAnonymousCrawler, logRequestSample } from '@/lib/observability/request-sample'
 import { createBurstLimiter, clientIp } from '@/lib/security/burst-limit'
+import { createClientMix } from '@/lib/security/client-mix'
 import { noteRequestForCpu } from '@/lib/observability/cpu-measure'
 import { CRAWLER_CACHE_HEADER, CRAWLER_CDN_CACHE, CRAWLER_PARAM, isCacheableCrawlerRequest } from '@/lib/crawler-cache'
 
 const burstLimiter = createBurstLimiter()
+// TEMPORARY measurement, see lib/security/client-mix.ts. Remove with the sampler.
+const clientMix = createClientMix()
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -42,6 +45,12 @@ export async function proxy(request: NextRequest) {
   // A browser-shaped client walking pages faster than a person can read (measured 31 Dec 2026:
   // the whole rise of the daily CPU). Refused before the page renders. Nothing is stored or
   // logged with the address; prefetch, RSC and server-action fetches and named crawlers never count.
+  clientMix.note({
+    method: request.method, pathname, userAgent: request.headers.get('user-agent'), ip: clientIp(request.headers),
+    country: request.headers.get('x-vercel-ip-country'), hasCookie: request.headers.has('cookie'),
+    hasReferer: request.headers.has('referer'), hasAcceptLanguage: request.headers.has('accept-language'),
+    isFrameworkFetch: request.headers.has('rsc') || request.headers.has('next-router-prefetch') || request.headers.has('next-action'),
+  })
   if (burstLimiter.check({
     method: request.method, pathname, userAgent: request.headers.get('user-agent'), ip: clientIp(request.headers),
     isFrameworkFetch: request.headers.has('rsc') || request.headers.has('next-router-prefetch') || request.headers.has('next-action'),
